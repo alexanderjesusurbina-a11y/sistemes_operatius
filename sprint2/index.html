@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sprint 2 · Gestió de programari i usuaris</title>
+<title>Sprint 2 · Gestió de la informació del Sistema i Administració</title>
 <link rel="stylesheet" href="../css/estils.css">
 </head>
 <body>
@@ -11,13 +11,13 @@
 <header class="hero">
   <nav class="hero-nav">
     <a href="../index.html">Portada</a>
-    <a href="sprints.html">Índex de sprints Ubuntu</a>
-    <a href="sprintsWin.html">Índex de sprints Windows</a>
+    <a href="../sprints.html">Índex de sprints Ubuntu</a>
+    <a href="../sprintsWin.html">Índex de sprints Windows</a>
     <a href="https://github.com/alexanderjesusurbina-a11y/sistemes_operatius/tree/main" target="_blank" rel="noopener">Codi a GitHub ↗</a>
   </nav>
   <div class="hero-titol">
     <p class="miguetes"><a href="../index.html">Portada</a> / <a href="../sprints.html">Índex de sprints</a> / Sprint 2</p>
-    <h1>Sprint 2 · Gestió de programari i usuaris</h1>
+    <h1>Sprint 2 · Gestió de la informació del Sistema i Administració</h1>
     <p class="subtitol">Índex d'apartats d'aquest sprint</p>
   </div>
 </header>
@@ -30,35 +30,452 @@
         <tr><th>#</th><th>Apartat</th></tr>
       </thead>
       <tbody>
-        <tr><td>1</td><td><a href="#apartat1">Gestors de paquets</a></td></tr>
-        <tr><td>2</td><td><a href="#apartat2">Permisos i propietaris d'arxius</a></td></tr>
+        <tr><td>1</td><td><a href="#apartat1">Sistemes de fitxers i particions</a></td></tr>
+        <tr><td>2</td><td><a href="#apartat2">Gestió de processos</a></td></tr>
+        <tr><td>3</td><td><a href="#apartat3">Còpies de seguretat i automatització de tasques</a></td></tr>
+        <tr><td>4</td><td><a href="#apartat4">Gestió d'usuaris, grups i permisos</a></td></tr>
+        <tr><td>5</td><td><a href="#apartat5">Quotes de disc</a></td></tr>
       </tbody>
     </table>
 
+    <!-- ==================== APARTAT 1 ==================== -->
     <article class="apartat" id="apartat1">
-      <h2>1. Gestors de paquets</h2>
-      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod
-         tempor incididunt ut labore et dolore magna aliqua. El gestor de
-         paquets permet <strong>instal·lar, actualitzar i eliminar</strong>
-         programari de manera controlada.</p>
+      <h2>1. Sistemes de fitxers i particions</h2>
+
+      <h3>1.1 Teoria del sistema de fitxers i particions</h3>
+
+      <h4>Estructura física d'un disc (HDD vs. SSD)</h4>
+      <p>A nivell físic tenim dos tipus principals de discos segons com guarden les dades:</p>
       <ul>
-        <li>Actualitzar la llista de paquets disponibles.</li>
-        <li>Instal·lar un paquet nou.</li>
-        <li>Eliminar un paquet que ja no es fa servir.</li>
+        <li><strong>Discs mecànics (HDD):</strong> Funcionen amb plats magnètics que giren i un capçal físic que es mou per llegir i escriure sobre pistes i sectors. Com que tenen parts mòbils, són més lents buscant dades, fan soroll i es poden fer malbé si reben un cop.</li>
+        <li><strong>Discs d'estat sòlid (SSD i NVMe):</strong> Guarden les dades en xips de memòria flash (NAND) sense cap peça mòbil. L'accés a les dades és gairebé immediat, gasten menys energia i aguanten millor els cops, tot i que les cel·les tenen un límit d'escriptures.</li>
       </ul>
+
+      <h4>Estructura lògica: Particions, Volums, MBR i GPT</h4>
+      <p>Per poder utilitzar un disc, primer l'hem de dividir de forma lògica:</p>
+      <ul>
+        <li><strong>Partició i volum:</strong> Una <em>partició</em> és una divisió lògica d'un disc físic que el sistema tracta com una unitat independent. Un <em>volum</em> és una àrea formatada amb un sistema de fitxers llesta per muntar; pot ser una sola partició o agrupar diversos discos (amb LVM o RAID).</li>
+        <li><strong>Taula de particions MBR:</strong> És el format antic per a BIOS. Només admet discos de fins a <strong>2 TiB</strong> i un màxim de <strong>4 particions primàries</strong> (o 3 primàries i 1 estesa amb particions lògiques). Es guarda tota al primer sector del disc (sector 0); si aquest sector es corromp, perdem la taula.</li>
+        <li><strong>Taula de particions GPT:</strong> És el format actual per a <strong>UEFI</strong>. Supera el límit de 2 TiB, permet fins a <strong>128 particions primàries</strong> sense necessitat de particions esteses i guarda una còpia de seguretat de la taula al final del disc.</li>
+      </ul>
+
+      <p>En aquest esquema es veu el resum del particionat i dels nivells de formatatge:</p>
+      <img src="../img/particions.png" alt="Esquema de particions i tipus de formatatge d'un disc">
+
+      <p>Si mirem el disc <code>/dev/sdb</code> amb <code>fdisk -l</code>, veiem com està dividit en dues particions: <code>/dev/sdb1</code> d'1G per a l'arrencada UEFI (<em>EFI System</em>) i <code>/dev/sdb2</code> de 893,2G per al sistema Linux:</p>
+      <img src="../img/Teoria_1.png" alt="Sortida de la taula de particions del disc /dev/sdb mostrant /dev/sdb1 i /dev/sdb2">
+
+      <h4>Estructura de la informació: Sector vs. Bloc, Fragmentació i Sistemes de fitxers</h4>
+      <ul>
+        <li><strong>Sector físic vs. Bloc lògic:</strong> El <em>sector</em> és la unitat física mínima del disc (normalment de 512 bytes) i ve fixada de fàbrica. El sistema operatiu, però, no treballa per sectors sinó per <strong>blocs lògics</strong> (agrupacions de sectors, normalment de 4 KB). El bloc és l'espai mínim que pot ocupar qualsevol fitxer.</li>
+        <li><strong>Fragmentació interna i mida del bloc:</strong> És l'espai que es desaprofita dins d'un bloc quan un fitxer no l'omple del tot. Per això ens pot interessar canviar la mida del bloc en formatar: si hem de guardar molts fitxers petits, posem un bloc petit (1 KB o 2 KB) per no malgastar espai; si guardem fitxers grans (vídeos o ISOs), posem un bloc gran (4 KB) perquè vagi més ràpid.</li>
+      </ul>
+
+      <p>Per comprovar la mida del bloc de <code>/dev/sdb2</code> tirem <code>tune2fs -l /dev/sdb2 | grep Block</code> i veiem que cada bloc és de <strong>4096 bytes (4,0 KB)</strong>:</p>
+      <img src="../img/Teoria_2.png" alt="Comprovació de la mida del bloc de /dev/sdb2 amb tune2fs -l">
+
+      <p>Ara fem una prova per veure la fragmentació interna: creem <code>prova.txt</code> amb <code>echo "Hola" &gt; prova.txt</code>. Amb <code>ls -l</code> veiem que el fitxer només pesa <strong>5 bytes</strong>, però amb <code>du -h</code> comprovem que al disc ocupa un bloc sencer de <strong>4,0K</strong> (es desaprofiten 4091 bytes):</p>
+      <img src="../img/Teoria_3.png" alt="Demostració de la fragmentació interna amb ls -l i du -h sobre prova.txt">
+
+      <ul>
+        <li><strong>Fragmentació externa:</strong> Passa quan, a còpia de crear i esborrar arxius, els buits lliures queden repartits pel disc i els fitxers nous no es poden guardar de forma seguida. A Windows es corregeix amb el desfragmentador, mentre que a Linux <code>ext4</code> ja deixa espai reservat per evitar-ho.</li>
+        <li><strong>Sistemes de fitxers (Windows vs. Linux):</strong> A Windows tenim <strong>FAT/FAT32</strong> (molt compatible per a USB, però no deixa guardar fitxers de més de 4 GB ni té permisos) i <strong>NTFS</strong> (admet fitxers grans, permisos ACL i <em>journaling</em>). A Linux fem servir <strong>ext4</strong>, que treballa amb inodes, té <em>journaling</em> i gairebé no pateix fragmentació externa.</li>
+      </ul>
+
+      <h4>Tipus de formatatge</h4>
+      <ul>
+        <li><strong>Baix nivell:</strong> Reescriu físicament tots els sectors del disc amb zeros (per exemple, amb <code>dd if=/dev/zero</code>). Esborra totes les dades de veritat i fa impossible recuperar res.</li>
+        <li><strong>Mig nivell:</strong> Revisa el disc buscant errors al sistema de fitxers i marca els sectors defectuosos perquè no es facin servir.</li>
+        <li><strong>Alt nivell:</strong> És el formatatge ràpid que fem des del sistema operatiu (com <code>mkfs.ext4</code>). Només esborra l'índex del sistema de fitxers (taula d'inodes), però les dades segueixen al disc i es poden recuperar.</li>
+      </ul>
+
+      <!-- ==================== 1.2 PRÀCTICA RECUPERACIÓ ==================== -->
+      <h3>1.2 Pràctica: Recuperació de fitxers després d'un formatatge</h3>
+
+      <h4>Part 0: Preparació</h4>
+      <p><strong>Pas 0.1:</strong> Instal·lem el paquet <code>testdisk</code> amb <code>apt</code> per tenir disponible l'eina de recuperació <code>photorec</code>:</p>
+      <img src="../img/SistemesFitxers0.1.png" alt="Pas 0.1: Instal·lació del paquet testdisk amb apt">
+
+      <p><strong>Pas 0.2:</strong> Creem la carpeta de treball <code>~/practica</code>, hi entrem i comprovem la ruta amb <code>pwd</code>:</p>
+      <img src="../img/SistemesFitxers0.2.png" alt="Pas 0.2: Creació i accés al directori ~/practica">
+
+      <p><strong>Pas 0.3:</strong> Preparem els tres fitxers de prova (una foto <code>.jpg</code>, un document <code>.pdf</code> i el fitxer <code>notes.txt</code>) i comprovem que hi són amb <code>ls -l</code>:</p>
+      <img src="../img/SistemesFitxers0.3.png" alt="Pas 0.3: Llistat amb ls -l dels tres fitxers de prova a ~/practica">
+
+      <h4>Part 1: Crear el disc virtual</h4>
+      <p><strong>Pas 1.1:</strong> Creem un fitxer d'imatge de 200 MB ple de zeros (<code>disc.img</code>) amb la comanda <code>dd if=/dev/zero</code> per simular un USB sense tocar els discos reals:</p>
+      <img src="../img/SistemesFitxers1.1.png" alt="Pas 1.1: Creació del fitxer disc.img de 200 MiB amb l'ordre dd">
+
+      <p><strong>Pas 1.2:</strong> Comprovem amb <code>ls -lh disc.img</code> que el fitxer s'ha creat i ocupa exactament 200M:</p>
+      <img src="../img/SistemesFitxers1.2.png" alt="Pas 1.2: Comprovació de la mida de 200M de disc.img amb ls -lh">
+
+      <h4>Part 2: Formatar i guardar els fitxers</h4>
+      <p><strong>Pas 2.1:</strong> Donem format al disc virtual en <code>ext4</code> amb <code>mkfs.ext4 disc.img</code> perquè tingui sistema de fitxers i inodes:</p>
+      <img src="../img/SistemesFitxers2.1.png" alt="Pas 2.1: Formatatge inicial de disc.img amb mkfs.ext4">
+
+      <p><strong>Pas 2.2:</strong> Creem la carpeta <code>/mnt/prova</code> i hi muntem la imatge amb <code>mount -o loop</code> com si fos un disc físic:</p>
+      <img src="../img/SistemesFitxers2.2.png" alt="Pas 2.2: Muntatge de disc.img a /mnt/prova amb mount -o loop">
+
+      <p><strong>Pas 2.3:</strong> Copiem la foto, el PDF i el <code>notes.txt</code> dins de <code>/mnt/prova/</code> i comprovem amb <code>ls -l</code> que s'han guardat al costat de <code>lost+found</code>:</p>
+      <img src="../img/SistemesFitxers2.3.png" alt="Pas 2.3: Còpia dels fitxers a /mnt/prova i comprovació amb ls -l">
+
+      <p><strong>Pas 2.4:</strong> Calculem el hash dels tres fitxers amb <code>sha256sum</code> i el guardem a <code>originals.sha</code> per poder comparar-los després de recuperar-los:</p>
+      <img src="../img/SistemesFitxers2.4.png" alt="Pas 2.4: Càlcul dels hashes SHA-256 originals i desat a originals.sha">
+
+      <p><strong>Pas 2.5:</strong> Desmuntem el disc virtual amb <code>sudo umount /mnt/prova</code> abans de formatar-lo:</p>
+      <img src="../img/SistemesFitxers2.5.png" alt="Pas 2.5: Desmuntatge de /mnt/prova amb sudo umount">
+
+      <h4>Part 3: El desastre (Formatatge d'alt nivell)</h4>
+      <p><strong>Pas 3.1:</strong> Formatem de nou el disc amb <code>mkfs.ext4 -E nodiscard disc.img</code>. L'opció <code>nodiscard</code> fa un formatatge d'alt nivell: esborra la taula d'inodes però no toca els blocs on hi ha les dades:</p>
+      <img src="../img/SistemesFitxers3.1.png" alt="Pas 3.1: Formatatge d'alt nivell amb mkfs.ext4 -E nodiscard disc.img">
+
+      <p><strong>Pas 3.2:</strong> Tornem a muntar el disc i fem <code>ls -l /mnt/prova</code>. Veiem que només surt <code>lost+found</code> i sembla que hàgim perdut tots els fitxers:</p>
+      <img src="../img/SistemesFitxers3.2.png" alt="Pas 3.2: Comprovació amb ls -l /mnt/prova que només apareix lost+found">
+
+      <h4>Part 4: Recuperar els fitxers</h4>
+      <p><strong>Pas 4.1:</strong> Passem <code>photorec</code> sobre <code>disc.img</code> perquè busqui capçaleres de fitxers directament als blocs del disc i els guardi a la carpeta <code>recup</code>:</p>
+      <img src="../img/SistemesFitxers4.1.png" alt="Pas 4.1: Execució de photorec sobre disc.img">
+
+      <p><strong>Pas 4.2:</strong> Mirem dins de <code>recup.1</code> amb <code>ls</code> i veiem que ha recuperat el <code>.jpg</code> i el <code>.pdf</code> (amb noms genèrics), però no el <code>notes.txt</code>:</p>
+      <img src="../img/SistemesFitxers4.2.png" alt="Pas 4.2: Fitxers recuperats dins del directori recup.1">
+
+      <p><strong>Pas 4.3:</strong> Comparem els hashes amb <code>sha256sum recup.1/*</code> i <code>cat originals.sha</code>. Tant el JPG com el PDF donen exactament el mateix hash que abans de formatar:</p>
+      <img src="../img/SistemesFitxers4.3.png" alt="Pas 4.3: Comparació dels hashes SHA-256 dels fitxers recuperats i originals">
+
+      <p><strong>Pas 4.4:</strong> Com que <code>notes.txt</code> no té capçalera binària, busquem el seu text directament dins la imatge amb <code>strings -e S disc.img | grep pizza</code> i recuperem la frase secreta:</p>
+      <img src="../img/SistemesFitxers4.4.png" alt="Pas 4.4: Recuperació del text de notes.txt amb strings i grep pizza">
+
+      <h4>Part 5: Esborrat de veritat (Formatatge de baix nivell)</h4>
+      <p><strong>Pas 5.1:</strong> Sobreescrivim tot el fitxer <code>disc.img</code> amb zeros fent servir <code>dd if=/dev/zero of=disc.img bs=1M count=200 conv=notrunc</code>:</p>
+      <img src="../img/SistemesFitxers5.1.png" alt="Pas 5.1: Formatatge de baix nivell sobreescrivint disc.img amb zeros">
+
+      <p><strong>Pas 5.2:</strong> Tornem a passar <code>photorec</code> guardant a <code>recup_zeros</code>. En fer <code>ls recup_zeros.1</code> només surt <code>report.xml</code> perquè ja no queda cap fitxer al disc:</p>
+      <img src="../img/SistemesFitxers5.2.png" alt="Pas 5.2: Comprovació que photorec no troba cap fitxer a recup_zeros.1">
+
+      <p><strong>Pas 5.3:</strong> Repetim <code>strings -e S disc.img | grep pizza</code> i veiem que ja no retorna res; el text també s'ha esborrat del tot:</p>
+      <img src="../img/SistemesFitxers5.3.png" alt="Pas 5.3: Comprovació que strings ja no troba la cadena pizza al disc">
+
+      <h4>Preguntes</h4>
+      <ol>
+        <li>
+          <strong>Després de la part 3, el disc semblava buit. On eren realment els teus fitxers?</strong><br>
+          Els fitxers seguien guardats físicament als blocs del disc. Amb el formatatge de la part 3 només vam esborrar l'índex del sistema de fitxers (la taula d'inodes), per això el sistema no els veia.
+        </li>
+        <li>
+          <strong>Per què els fitxers recuperats tenen noms diferents dels originals?</strong><br>
+          Perquè el nom es guarda al directori del sistema de fitxers i no dins de l'arxiu. Com que l'índex es va esborrar, <code>photorec</code> només llegeix les dades i els posa un nom nou segons el sector on els troba.
+        </li>
+        <li>
+          <strong>Com pots demostrar que la foto recuperada és exactament la mateixa que l'original?</strong><br>
+          Comprovant el seu hash amb <code>sha256sum</code>. Com que el hash de la foto recuperada i el d'<code>originals.sha</code> coincideixen (<code>375c2889...</code>), sabem segur que és idèntica bit a bit.
+        </li>
+        <li>
+          <strong>Per què <code>photorec</code> ha trobat la foto i el PDF, però no el <code>notes.txt</code>? Com l'has trobat igualment?</strong><br>
+          Perquè <code>photorec</code> busca capçaleres binàries conegudes (com les de JPG o PDF) i un fitxer <code>.txt</code> de text pla no té capçalera. Tot i això, com que el text seguia al disc, l'hem trobat buscant la paraula clau <code>pizza</code> amb <code>strings</code> i <code>grep</code>.
+        </li>
+        <li>
+          <strong>Quin nivell de formatatge has fet a la part 3 i quin a la part 5? Fes servir la infografia per respondre.</strong><br>
+          A la <strong>part 3</strong> hem fet un <strong>formatatge d'alt nivell</strong> (només recrea el sistema de fitxers sense tocar les dades) i a la <strong>part 5</strong> hem fet un <strong>formatatge de baix nivell</strong> (reescriu tot el disc amb zeros).
+        </li>
+        <li>
+          <strong>Vols vendre un USB on tenies fotos personals. Quin formatatge faries abans de vendre'l i per què?</strong><br>
+          Faria un <strong>formatatge de baix nivell</strong> (omplint l'USB de zeros amb <code>dd</code>). Si només li fes un formatatge ràpid d'alt nivell, el comprador podria passar <code>photorec</code> i recuperar totes les meves fotos.
+        </li>
+      </ol>
+
+      <!-- ==================== 1.3 PRÀCTICA PARTICIONS I MUNTATGE ==================== -->
+      <h3>1.3 Pràctica: Particions i muntatge</h3>
+
+      <p><strong>Pas 1:</strong> Mirem l'estat inicial del segon disc amb <code>fdisk -l /dev/sdb</code> i comprovem que és un disc de 25 GiB amb sectors de 512 bytes:</p>
+      <img src="../img/Particions_1.png" alt="Pas 1: Inspecció inicial del disc /dev/sdb amb fdisk -l">
+
+      <p><strong>Pas 2:</strong> Entrem a <code>fdisk /dev/sdb</code> i fem servir l'opció <code>o</code> per crear una taula de particions nova de tipus DOS (MBR):</p>
+      <img src="../img/Particions_2.png" alt="Pas 2: Creació d'una taula de particions DOS (MBR) a /dev/sdb amb fdisk">
+
+      <p><strong>Pas 3:</strong> Creem la partició primària <code>/dev/sdb1</code> (del sector 2048 al 200000), guardem amb <code>w</code> i comprovem amb <code>fdisk -l</code> que s'ha creat amb una mida de 96,7M:</p>
+      <img src="../img/Particions_3.png" alt="Pas 3: Verificació de la partició creada /dev/sdb1 amb fdisk -l">
+
+      <p><strong>Pas 4:</strong> Provem de formatar amb <code>mkfs.ext4 -b 2048 /dev/sdb1</code>, però primer falla perquè la partició estava muntada. La desmuntem amb <code>umount /dev/sdb1</code> i tornem a tirar el <code>mkfs.ext4 -b 2048</code> per formatar-la amb una mida de bloc de 2048 bytes:</p>
+      <img src="../img/Particions_4.png" alt="Pas 4: Error amb la partició muntada, desmuntatge amb umount i formatatge amb mkfs.ext4 -b 2048">
+
+      <p><strong>Pas 5:</strong> Verifiquem amb <code>tune2fs -l /dev/sdb1 | grep Block</code> que la partició ha quedat amb la mida de bloc configurada:</p>
+      <img src="../img/Particions_5.png" alt="Pas 5: Comprovació dels blocs de /dev/sdb1 amb tune2fs -l">
+
+      <p><strong>Pas 6:</strong> Entrem a la carpeta <code>/mnt/particio1/</code> i creem una carpeta <code>prova</code> i un fitxer <code>prova2</code> per fer el test de muntatge:</p>
+      <img src="../img/Particions_6.png" alt="Pas 6: Creació de prova i prova2 dins del directori /mnt/particio1">
+
+      <p><strong>Pas 7:</strong> Muntem manualment la partició a la carpeta amb <code>mount -t ext4 /dev/sdb1 /mnt/particio1</code>:</p>
+      <img src="../img/Particions_7.png" alt="Pas 7: Muntatge manual de /dev/sdb1 a /mnt/particio1 amb mount -t ext4">
+
+      <p><strong>Pas 8:</strong> Tirem <code>blkid | grep sdb1</code> per treure l'<code>UUID</code> de la partició (<code>8af66bb0-...</code>) i veure que marca <code>BLOCK_SIZE="2048"</code>:</p>
+      <img src="../img/Particions_8.png" alt="Pas 8: Consulta de l'UUID i BLOCK_SIZE de /dev/sdb1 amb blkid">
+
+      <p><strong>Pas 9:</strong> Editem <code>/etc/fstab</code> amb <code>nano</code> i afegim la línia amb l'<code>UUID</code>, el punt de muntatge <code>/mnt/particio1</code>, el tipus <code>ext4</code> i les opcions <code>defaults 0 0</code> perquè es munti sola en arrencar el sistema:</p>
+      <img src="../img/Particions_9.png" alt="Pas 9: Edició del fitxer /etc/fstab amb nano afegint la línia de muntatge per UUID">
+
+      <p><strong>Pas 10:</strong> Fem un <code>ls /mnt/particio1/</code> i comprovem que la partició està ben muntada mostrant <code>lost+found</code>, <code>prova</code> i <code>prova2</code>:</p>
+      <img src="../img/Particions_10.png" alt="Pas 10: Comprovació final amb ls /mnt/particio1/ mostrant lost+found, prova i prova2">
+
       <p class="tornar-index"><a href="#index-apartats">↑ Tornar a l'índex</a></p>
     </article>
+
+    <!-- ==================== APARTAT 2 ==================== -->
     <article class="apartat" id="apartat2">
-      <h2>2. Permisos i propietaris d'arxius</h2>
-      <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi
-         ut aliquip ex ea commodo consequat. Cada arxiu té un
-         <strong>propietari, un grup i uns permisos</strong> que en determinen
-         l'accés.</p>
-      <img src="../img/exemple.svg" alt="Exemple de captura de pantalla dels permisos d'un arxiu">
-      <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum
-         dolore eu fugiat nulla pariatur.</p>
+      <h2>2. Gestió de processos</h2>
+
+      <h3>Nivell 0: Preparació de l'escenari («El servidor va lent»)</h3>
+
+      <p><strong>Pas 0.2:</strong> Creem la carpeta <code>~/missio</code> on guardarem tots els scripts de la pràctica:</p>
+      <img src="../img/GP_0.2.png" alt="Pas 0.2: Creació del directori ~/missio amb mkdir">
+
+      <p><strong>Pas 0.3:</strong> Entrem a la carpeta i comprovem amb <code>pwd</code> que som a <code>/home/so/missio</code>:</p>
+      <img src="../img/GP_0.3.png" alt="Pas 0.3: Comprovació de la ruta /home/so/missio amb pwd">
+
+      <p><strong>Pas 0.4:</strong> Obrim l'editor amb <code>nano minador</code> per crear el primer script:</p>
+      <img src="../img/GP_0.4.png" alt="Pas 0.4: Execució de nano minador">
+
+      <p><strong>Pas 0.5:</strong> Escrivim un bucle infinit (<code>while true; do :; done</code>) perquè gasti CPU sense parar:</p>
+      <img src="../img/GP_0.5.png" alt="Pas 0.5: Codi de l'script minador dins de l'editor GNU nano">
+
+      <p><strong>Pas 0.8:</strong> Mostrem l'script amb <code>cat minador</code> per revisar que s'ha guardat bé:</p>
+      <img src="../img/GP_0.8.png" alt="Pas 0.8: Visualització del contingut de minador amb cat">
+
+      <p><strong>Pas 0.9:</strong> Mirem els permisos amb <code>ls -l minador</code> i veiem que surt <code>-rw-rw-r--</code> (encara no té permís d'execució <code>x</code>):</p>
+      <img src="../img/GP_0.9.png" alt="Pas 0.9: Comprovació dels permisos inicials sense execució amb ls -l minador">
+
+      <p><strong>Pas 0.10:</strong> Si provem d'executar-lo amb <code>sudo ./minador</code>, ens dona error de permís denegat perquè a Linux cap script pot arrencar sense el bit <code>x</code>:</p>
+      <img src="../img/GP_0.10.png" alt="Pas 0.10: Error de permís denegat en intentar executar ./minador sense permís x">
+
+      <p><strong>Pas 0.11:</strong> Li donem permís d'execució amb <code>chmod +x minador</code> i comprovem amb <code>ls -l</code> que ara té les <code>x</code> i surt en verd:</p>
+      <img src="../img/GP_0.11.png" alt="Pas 0.11: Assignació del permís d'execució amb chmod +x minador">
+
+      <p><strong>Pas 0.12:</strong> Creem l'script <code>backup_nocturn</code> amb un bucle que fa <code>sleep 60</code> per simular un procés que es queda esperant sense gastar CPU:</p>
+      <img src="../img/GP_0.12.png" alt="Pas 0.12: Creació i visualització de l'script backup_nocturn">
+
+      <p><strong>Pas 0.13:</strong> Creem l'script <code>espia</code>, que inclou un <code>trap</code> sobre el senyal <code>TERM</code> perquè ignori el <code>kill</code> normal i no es deixi tancar:</p>
+      <img src="../img/GP_0.13.png" alt="Pas 0.13: Visualització del codi de l'script espia amb trap TERM">
+
+      <p><strong>Pas 0.14:</strong> Creem <code>descarrega.sh</code>, que utilitza el nucli 0 amb <code>taskset</code> i va escrivint el percentatge de descàrrega a <code>progres.txt</code>:</p>
+      <img src="../img/GP_0.14.png" alt="Pas 0.14: Visualització de l'script descarrega.sh">
+
+      <p><strong>Pas 0.15:</strong> Creem <code>sospitosos.sh</code> per llançar de cop en segon pla (<code>&amp;</code>) dos processos <code>minador</code> al nucli 0, el <code>backup_nocturn</code> i l'<code>espia</code>:</p>
+      <img src="../img/GP_0.15.png" alt="Pas 0.15: Visualització de l'script sospitosos.sh">
+
+      <p><strong>Pas 0.16:</strong> Donem permisos d'execució a la resta d'scripts amb <code>chmod +x</code> i comprovem amb <code>ls -l</code> que tots cinc estan llestos:</p>
+      <img src="../img/GP_0.16.png" alt="Pas 0.16: Assignació de permisos d'execució als cinc scripts i comprovació amb ls -l">
+
+      <p><strong>Pas 0.17:</strong> Executem <code>./sospitosos.sh</code> per posar en marxa tots els processos en segon pla:</p>
+      <img src="../img/GP_0.17.png" alt="Pas 0.17: Execució de ./sospitosos.sh">
+
+      <h3>Nivell 1: Arbre de processos (<code>pstree</code>)</h3>
+      <p><strong>Pas 1.1:</strong> Amb <code>pstree -p $USER</code> mirem l'arbre de processos del nostre usuari amb els seus PIDs. Veiem que sota <code>systemd(2570)</code> pengen <code>backup_nocturn(5131)</code> i <code>espia(5132)</code> (amb els seus fills <code>sleep</code>), i més avall els dos processos <code>minador(5129)</code> i <code>minador(5130)</code>:</p>
+      <img src="../img/GP_1.1.png" alt="Pas 1.1 (part 1): Arbre de processos pstree mostrant systemd, backup_nocturn i espia">
+      <img src="../img/GP_1.2.png" alt="Pas 1.1 (part 2): Arbre de processos pstree mostrant minador(5129) i minador(5130)">
+
+      <h3>Nivell 2: Monitoratge de CPU i memòria (<code>top</code> i <code>ps</code>)</h3>
+      <p><strong>Pas 2.1:</strong> Obrim <code>top</code> (prement <code>1</code> per veure cada nucli) i detectem que <code>%Cpu0</code> està al 100% perquè els dos processos <code>minador</code> (PID 3997 i 3996) s'estan repartint el nucli al ~50% cadascun, mentre que el procés que gasta més RAM és <code>mysqld</code> (10,1%). A la segona captura fem el mateix des de consola amb <code>ps aux --sort=-%cpu | head -6</code> per llistar directament els 5 processos que consumeixen més CPU:</p>
+      <img src="../img/GP_2.1.png" alt="Pas 2.1 (part 1): Monitoratge amb top mostrant Cpu0 al 100% i els dos processos minador">
+      <img src="../img/GP_2.2.png" alt="Pas 2.1 (part 2): Ordre ps aux --sort=-%cpu | head -6 mostrant els processos amb més consum">
+
+      <h3>Nivell 3: Filtratge amb <code>pgrep</code> i <code>ps -o</code></h3>
+      <p><strong>Pas 3.1:</strong> Busquem els PIDs dels processos sospitosos amb <code>pgrep -l 'minador|espia|backup'</code>. Després fem servir <code>ps -o pid,ppid,user,stat,etime,%cpu,comm -C ...</code> per veure només les columnes que ens interessen (els dos <code>minador</code> estan en estat <code>R</code> i els altres dos en <code>S</code>), i comprovem amb <code>ps -o pid,comm -p 2553</code> que el seu procés pare (<code>PPID 2553</code>) és <code>systemd</code>:</p>
+      <img src="../img/GP_3.1.png" alt="Pas 3.1 (part 1): Cerca de PIDs i noms amb pgrep -l">
+      <img src="../img/GP_3.2.png" alt="Pas 3.1 (part 2): Consulta detallada de columnes amb ps -o">
+      <img src="../img/GP_3.3.png" alt="Pas 3.1 (part 3): Identificació del procés pare PPID 2553 amb ps -o pid,comm -p 2553">
+
+      <h3>Nivell 4: Primer i segon pla (<code>Ctrl+Z</code>, <code>bg</code>, <code>fg</code> i <code>jobs</code>)</h3>
+      <p><strong>Pas 4.1:</strong> Executem <code>./descarrega.sh</code>, el pausem amb <code>Ctrl+Z</code>, l'enviem a segon pla amb <code>bg %1</code>, el tornem a primer pla amb <code>fg %1</code> i el deixem treballant en segon pla comprovant-ho amb <code>jobs -l</code>. En una altra finestra vigilem com avança la descàrrega cada segon amb <code>watch -n 1 cat progres.txt</code>:</p>
+      <img src="../img/GP_4.1.png" alt="Pas 4.1 (part 1): Control de tasques amb Ctrl+Z, bg %1, fg %1 i jobs -l">
+      <img src="../img/GP_4.2.png" alt="Pas 4.1 (part 2): Monitoratge del progrés de la descàrrega amb watch -n 1 cat progres.txt">
+
+      <h3>Nivell 5: Prioritat de processos (<code>renice</code>)</h3>
+      <p><strong>Pas 5.1:</strong> Com que <code>descarrega.sh</code> comparteix el nucli 0 amb els dos <code>minador</code>, va molt lent. Li apugem la prioritat posant-li un <em>nice</em> de <code>-10</code> amb <code>sudo renice -n -10 -p 4274</code>. A <code>top</code> veiem que ara <code>descarrega.sh</code> s'emporta el <strong>82,7% de la CPU</strong> i deixa els dos minadors amb només un 8,6% cadascun:</p>
+      <img src="../img/GP_5.1.png" alt="Pas 5.1: Comprovació a top que descarrega.sh amb NI -10 obté el 82,7% de la CPU">
+
+      <h3>Nivell 6: Senyals i <code>kill</code></h3>
+      <p><strong>Pas 6.1:</strong> Busquem el PID d'<code>espia</code> (4513) i provem de tancar-lo amb <code>kill 4513</code> (senyal <code>SIGTERM</code>), però el procés l'ignora pel <code>trap</code> i respon <em>«SIGTERM? Ni parlar-ne!»</em>. Llavors li tirem un <code>kill -9 4513</code> (senyal <code>SIGKILL</code>), que el mata directament des del kernel, i comprovem amb <code>pgrep</code> que ja no hi és:</p>
+      <img src="../img/GP_6.1.png" alt="Pas 6.1: Comparació entre kill (SIGTERM ignorat per espia) i kill -9 (SIGKILL definitiu)">
+
+      <p><strong>Pas 6.2:</strong> Pausem temporalment el procés <code>backup_nocturn</code> (PID 4512) amb <code>kill -STOP 4512</code> i comprovem amb <code>ps -o</code> que el seu estat ha passat a <strong><code>T</code></strong> (detingut):</p>
+      <img src="../img/GP_6.2.png" alt="Pas 6.2: Congelació de backup_nocturn amb kill -STOP i verificació de l'estat T">
+
+      <p><strong>Pas 6.3:</strong> El tornem a despertar amb <code>kill -CONT 4512</code> i veiem que recupera l'estat <strong><code>S</code></strong> (adormit esperant el <code>sleep</code>):</p>
+      <img src="../img/GP_6.3.png" alt="Pas 6.3: Represa de backup_nocturn amb kill -CONT i verificació de l'estat S">
+
+      <h3>Nivell 7: Persistència amb <code>nohup</code></h3>
+      <p><strong>Pas 7.1:</strong> Llancem la descàrrega amb <code>nohup ./descarrega.sh &gt; descarrega.log 2&gt;&amp;1 &amp;</code> i tanquem la terminal perquè vegi que ignora el senyal <code>SIGHUP</code>. Des d'una terminal nova comprovem amb <code>pstree -ps $(pgrep descarrega)</code> que el procés segueix viu sota <code>systemd</code> fins que al <code>watch</code> surt <code>ubuntu.iso COMPLETADA</code>:</p>
+      <img src="../img/GP_7.1.png" alt="Pas 7.1: Comprovació amb pstree -ps i finalització d'ubuntu.iso COMPLETADA amb nohup">
+
       <p class="tornar-index"><a href="#index-apartats">↑ Tornar a l'índex</a></p>
     </article>
+
+    <!-- ==================== APARTAT 3 ==================== -->
+    <article class="apartat" id="apartat3">
+      <h2>3. Còpies de seguretat i automatització de tasques</h2>
+      <p><em>Contingut pendent.</em></p>
+      <p class="tornar-index"><a href="#index-apartats">↑ Tornar a l'índex</a></p>
+    </article>
+
+    <!-- ==================== APARTAT 4 ==================== -->
+    <article class="apartat" id="apartat4">
+      <h2>4. Gestió d'usuaris, grups i permisos</h2>
+
+      <!-- ==================== 4.1 USUARIS I GRUPS (1a PART) ==================== -->
+      <h3>4.1 Pràctica: Gestió d'usuaris i grups (1a Part – Missió PixelForge)</h3>
+
+      <h4>Nivell 0: Fitxers del sistema</h4>
+      <p><strong>Pas 0.1:</strong> Mirem el nostre UID i grups amb <code>id</code>, busquem la nostra línia a <code>/etc/passwd</code> i comprovem que <code>/etc/shadow</code> dona permís denegat si no hi accedim amb <code>sudo</code> per veure el hash de la contrasenya:</p>
+      <img src="../img/GU1_0.1.png" alt="Nivell 0 Pas 0.1: Inspecció amb id, /etc/passwd, /etc/shadow i getent group sudo">
+
+      <p><strong>Repte 0:</strong> Busquem amb <code>grep</code> als fitxers del sistema i comprovem que la carpeta personal de <code>root</code> és <strong><code>/root</code></strong> i que el GID del grup <code>users</code> és el <strong><code>100</code></strong>:</p>
+      <img src="../img/GU1_r0.1.png" alt="Repte Nivell 0: Comprovació de /root a /etc/passwd i del GID 100 del grup users a /etc/group">
+
+      <h4>Nivell 1: Creació d'usuaris</h4>
+      <p><strong>Pas 1.1:</strong> Després de crear els quatre treballadors (<code>nuria</code>, <code>pau</code>, <code>marc</code> i <code>laia</code>), comprovem amb <code>getent passwd</code> i <code>ls /home</code> que tenen el seu usuari i la seva carpeta personal creada:</p>
+      <img src="../img/GU1_1.1.png" alt="Nivell 1 Pas 1.1: Comprovació dels usuaris nuria, pau, marc i laia a /etc/passwd i /home">
+
+      <p><strong>Repte 1:</strong> Donem d'alta la compositora Sara Ruiz en una sola comanda amb <code>sudo useradd -m -s /bin/bash -c "Sara Ruiz" sara</code> i li assignem contrasenya amb <code>sudo passwd sara</code>:</p>
+      <img src="../img/GU1_r1.1.png" alt="Repte Nivell 1: Creació de l'usuari sara amb useradd -m -s /bin/bash -c i assignació de contrasenya">
+
+      <h4>Nivell 2: Iniciar sessió amb <code>su -</code></h4>
+      <p><strong>Pas 2.1:</strong> Entrem com a <code>nuria</code> amb <code>su - nuria</code>, comprovem amb <code>whoami</code> i <code>pwd</code> que som al seu <em>home</em>, creem <code>primer_dia.txt</code> i sortim amb <code>exit</code>:</p>
+      <img src="../img/GU1_2.1.png" alt="Nivell 2 Pas 2.1: Sessió amb su - nuria, whoami, pwd i creació de primer_dia.txt">
+
+      <p><strong>Repte 2:</strong> Entrem amb <code>su - sara</code>, creem el fitxer <code>so_intro.wav</code> i comprovem amb <code>ls -l</code> que el propietari és l'usuari <strong><code>sara</code></strong> i el grup és el seu grup primari <strong><code>sara</code></strong>:</p>
+      <img src="../img/GU1_r2.1.png" alt="Repte Nivell 2: Sessió com a sara i comprovació amb ls -l del propietari i grup de so_intro.wav">
+
+      <h4>Nivell 3: Creació i esborrat de grups</h4>
+      <p><strong>Pas 3.1:</strong> Creem els grups de l'empresa amb <code>groupadd</code> i els mirem amb <code>tail -6 /etc/group</code>. Com que hem creat <code>progamadors</code> mal escrit expressament, l'esborrem amb <code>sudo groupdel progamadors</code>:</p>
+      <img src="../img/GU1_3.0.png" alt="Nivell 3 Pas 3.0: Visualització dels últims 6 grups a /etc/group amb tail -6">
+      <img src="../img/GU1_3.1.png" alt="Nivell 3 Pas 3.1: Eliminació del grup mal escrit progamadors amb sudo groupdel">
+
+      <p><strong>Repte 3:</strong> Creem el grup <code>musica</code> forçant que tingui el GID 2000 amb <code>sudo groupadd -g 2000 musica</code> i ho comprovem a l'última línia d'<code>/etc/group</code>:</p>
+      <img src="../img/GU1_r3.1.png" alt="Repte Nivell 3: Creació del grup musica amb GID 2000 mitjançant groupadd -g 2000">
+
+      <h4>Nivell 4: Grups secundaris</h4>
+      <p><strong>Pas 4.1:</strong> Afegim <code>nuria</code> al grup <code>programadors</code> amb <code>sudo usermod -aG programadors nuria</code> (sense esborrar els grups que ja tenia), traiem <code>laia</code> del grup <code>artistes</code> amb <code>sudo gpasswd -d laia artistes</code> i revisem com queden els grups amb <code>getent group</code>:</p>
+      <img src="../img/GU1_4.1.png" alt="Nivell 4 Pas 4.1: Assignació de grups secundaris amb usermod -aG i retirada amb gpasswd -d">
+
+      <p><strong>Repte 4:</strong> Afegim <code>sara</code> als grups <code>musica</code> i <code>artistes</code> alhora amb <code>sudo usermod -aG musica,artistes sara</code> i ho verifiquem amb <code>id sara</code>:</p>
+      <img src="../img/GU1_r4.1.png" alt="Repte Nivell 4: Afegir sara als grups musica i artistes amb usermod -aG musica,artistes sara">
+
+      <h4>Nivell 5: Grup primari vs. secundari</h4>
+      <p><strong>Pas 5.1:</strong> Mirem amb <code>id pau</code> el seu grup primari inicial (<code>1006(pau)</code>), el canviem a <code>programadors</code> amb <code>sudo usermod -g programadors pau</code> i comprovem amb <code>ls -l</code> que els fitxers nous que crea ja surten amb el grup <code>programadors</code>:</p>
+      <img src="../img/GU1_5.1.png" alt="Nivell 5 Pas 5.1: Comprovació del GID inicial de pau amb id pau">
+      <img src="../img/GU1_5.2.png" alt="Nivell 5 Pas 5.2: Comprovació del nou GID primari 1010(programadors) de pau">
+      <img src="../img/GU1_5.3.png" alt="Nivell 5 Pas 5.3: Comprovació amb ls -l dels fitxers de pau associats al grup programadors">
+
+      <p><strong>Repte 5:</strong> Canviem el grup primari de <code>sara</code> a <code>musica</code> amb <code>sudo usermod -g musica sara</code>, entrem al seu compte i comprovem que en crear <code>prova.wav</code> ja pertany al grup <code>musica</code>:</p>
+      <img src="../img/GU1_r5.1.png" alt="Repte Nivell 5: Canvi del grup primari de sara a musica amb usermod -g i comprovació de prova.wav">
+
+      <h4>Nivell 6: Bloquejar i desbloquejar comptes</h4>
+      <p><strong>Pas 6.1:</strong> Quan bloquegem <code>marc</code> amb <code>passwd -l</code>, veiem a <code>/etc/shadow</code> que s'afegeix una exclamació (<code>!</code>) davant del hash i no el deixa entrar amb <code>su - marc</code>. El desbloquegem amb <code>sudo passwd -u marc</code>, mirem que l'estat passa a <code>P</code> amb <code>passwd -S</code> i comprovem que ja pot iniciar sessió:</p>
+      <img src="../img/GU1_6.1.png" alt="Nivell 6 Pas 6.1: Comprovació del signe ! a /etc/shadow, error de login i desbloqueig amb passwd -u marc">
+
+      <p><strong>Repte 6:</strong> Per bloquejar i desbloquejar <code>sara</code> sense fer servir <code>passwd</code>, utilitzem <code>sudo usermod -L sara</code> (veu l'estat <code>L</code>) i després <code>sudo usermod -U sara</code> (torna a l'estat <code>P</code>):</p>
+      <img src="../img/GU1_r6.1.png" alt="Repte Nivell 6: Bloqueig i desbloqueig de sara amb usermod -L i usermod -U">
+
+      <h4>Nivell 7: Modificar un usuari existent</h4>
+      <p><strong>Pas 7.1:</strong> Canviem el login i el <em>home</em> de <code>nuria</code> a <code>nvidal</code> amb <code>usermod -l nvidal -d /home/nvidal -m nuria</code>, i després reanomenem també el seu grup amb <code>groupmod -n nvidal nuria</code> perquè l'<code>id nvidal</code> quedi tot amb el nom nou:</p>
+      <img src="../img/GU1_7.1.png" alt="Nivell 7 Pas 7.1: Comprovació amb id nvidal després de canviar el nom d'usuari amb usermod -l">
+      <img src="../img/GU1_7.2.png" alt="Nivell 7 Pas 7.2: Comprovació amb id nvidal després de reanomenar també el grup amb groupmod -n">
+
+      <p><strong>Repte 7:</strong> Actualitzem el camp comentari d'en Marc amb <code>sudo usermod -c "Marc Soler cap de testers" marc</code> i comprovem el canvi a <code>/etc/passwd</code>:</p>
+      <img src="../img/GU1_r7.1.png" alt="Repte Nivell 7: Modificació del camp comentari de marc amb usermod -c">
+
+      <h4>Nivell 8: Esborrar usuaris i grups</h4>
+      <p><strong>Pas 8.1:</strong> Després d'esborrar la becària amb la seva carpeta (<code>userdel -r laia</code>) i el grup <code>becaris</code>, comprovem amb <code>getent</code> com ha quedat la plantilla final de PixelForge:</p>
+      <img src="../img/GU1_8.1.png" alt="Nivell 8 Pas 8.1: Verificació final dels usuaris nvidal, pau i marc i dels grups de PixelForge">
+
+      <p><strong>Repte 8:</strong> Si intentem esborrar el grup <code>musica</code> amb <code>sudo groupdel musica</code>, ens dona error perquè encara és el grup primari de l'usuari <code>sara</code>. Per poder-lo esborrar, primer tornem a posar <code>sara</code> com a grup primari de <code>sara</code> amb <code>sudo usermod -g sara sara</code> i després ja ens deixa fer el <code>groupdel musica</code>:</p>
+      <img src="../img/GU1_r8.1.png" alt="Repte Nivell 8 (part 1): Error de groupdel en intentar esborrar el grup primari de sara">
+      <img src="../img/GU1_r8.2.png" alt="Repte Nivell 8 (part 2): Canvi previ de grup primari i eliminació correcta del grup musica">
+
+      <!-- ==================== 4.2 GESTIÓ DE PERMISOS (2a PART) ==================== -->
+      <h3>4.2 Pràctica: Gestió de permisos (2a Part – Ordre a PixelForge)</h3>
+
+      <h4>Nivell 0: Estructura de carpetes</h4>
+      <p><strong>Pas 0:</strong> Creem les carpetes <code>codi</code>, <code>art</code>, <code>proves</code> i <code>compartit</code> dins de <code>/srv/pixelforge</code> i comprovem amb <code>ls -l</code> que d'entrada totes pertanyen a <code>root:root</code> amb permisos <code>drwxr-xr-x</code>:</p>
+      <img src="../img/GU2_0.1.png" alt="Nivell 0: Comprovació inicial de les carpetes dins de /srv/pixelforge amb ls -l">
+
+      <h4>Nivell 1: Llegir permisos (<code>ls -l</code>, <code>ls -ld</code> i <code>stat</code>)</h4>
+      <p><strong>Pas 1:</strong> Mirem els permisos del fitxer <code>joc.py</code> amb <code>ls -l</code>, els de la carpeta <code>codi</code> amb <code>ls -ld</code> i la fitxa completa de l'inode amb <code>stat</code>, que ens mostra tant el valor octal com el simbòlic (<code>0644/-rw-r--r--</code>):</p>
+      <img src="../img/GU2_1.1.png" alt="Nivell 1: Consulta dels permisos de joc.py i de la carpeta codi amb ls -l, ls -ld i stat">
+
+      <p><strong>Repte 1:</strong> Mirem els permisos de <code>/etc/shadow</code> i <code>/root</code>. El fitxer <code>/etc/shadow</code> (<code>-rw-r----- root shadow</code>) només el poden llegir l'usuari <code>root</code> i el grup <code>shadow</code> per protegir les contrasenyes; la carpeta <code>/root</code> (<code>drwx------</code>) només té permisos per al propietari <code>root</code> i ningú més hi pot entrar:</p>
+      <img src="../img/GU2_r1.1.png" alt="Repte 1 (part 1): Comprovació dels permisos -rw-r----- root shadow de /etc/shadow">
+      <img src="../img/GU2_r1.2.png" alt="Repte 1 (part 2): Comprovació amb sudo ls -l /root">
+
+      <h4>Nivell 2: Permisos en mode octal</h4>
+      <p><strong>Pas 2:</strong> Apliquem permisos octals amb <code>chmod</code>: posem <code>750</code> recursiu a <code>codi</code> (<code>drwxr-x---</code>), <code>755</code> a <code>art</code> i <code>640</code> a <code>informe.txt</code> (<code>-rw-r-----</code>), comprovant cada canvi amb <code>ls -l</code>:</p>
+      <img src="../img/GU2_2.1.png" alt="Nivell 2 (part 1): Aplicació de chmod -R 750 a /srv/pixelforge/codi">
+      <img src="../img/GU2_2.2.png" alt="Nivell 2 (part 2): Comprovació de /srv/pixelforge/art després de chmod 755">
+      <img src="../img/GU2_2.3.png" alt="Nivell 2 (part 3): Comprovació dels permisos -rw-r----- (640) d'informe.txt">
+
+      <p><strong>Repte 2:</strong> Per deixar els permisos en <code>rwx-wxr-x</code> ens cal el número octal <strong><code>735</code></strong> (<code>rwx = 7</code>, <code>-wx = 3</code>, <code>r-x = 5</code>). Ho provem amb <code>sudo chmod 735 /srv/pixelforge/compartit</code> i comprovem el resultat amb <code>ls -ld</code>:</p>
+      <img src="../img/GU2_r2.1.png" alt="Repte 2: Aplicació de sudo chmod 735 /srv/pixelforge/compartit i verificació de drwx-wxr-x">
+
+      <h4>Nivell 3: Permisos en mode simbòlic</h4>
+      <p><strong>Pas 3:</strong> Modifiquem els permisos d'<code>art</code> en mode simbòlic: primer traiem l'escriptura al propietari amb <code>chmod u-w</code> (queda <code>dr-xr-xr-x</code>), després li tornem i finalment traiem tots els permisos a altres amb <code>chmod o=</code> (queda <code>drwxr-x---</code>):</p>
+      <img src="../img/GU2_3.1.png" alt="Nivell 3 (part 1): Retirada del permís d'escriptura al propietari amb chmod u-w">
+      <img src="../img/GU2_3.2.png" alt="Nivell 3 (part 2): Eliminació dels permisos d'altres amb chmod o=">
+
+      <p><strong>Repte 3:</strong> Deixem <code>informe.txt</code> amb lectura/escriptura per al propietari, lectura per al grup i res per a altres en una sola ordre simbòlica tirant <code>sudo chmod u=rw,g=r,o= /srv/pixelforge/proves/informe.txt</code>:</p>
+      <img src="../img/GU2_r3.1.png" alt="Repte 3: Execució de sudo chmod u=rw,g=r,o= sobre informe.txt i comprovació amb ls -l">
+
+      <h4>Nivell 4: Propietari i grup (<code>chown</code> i <code>chgrp</code>)</h4>
+      <p><strong>Pas 4:</strong> Assignem <code>codi</code> a <code>pau:programadors</code> amb <code>chown</code> i el grup de <code>proves</code> a <code>testers</code> amb <code>chgrp</code>. Si entrem com a <code>pau</code>, veiem que pot crear <code>nivell1.py</code> dins de <code>codi</code>, però quan intenta fer <code>touch</code> dins de <code>proves</code> li surt permís denegat perquè no és del grup <code>testers</code>:</p>
+      <img src="../img/GU2_4.1.png" alt="Nivell 4 (part 1): Comprovació amb ls -l /srv/pixelforge del nou propietari pau:programadors i grup testers">
+      <img src="../img/GU2_4.2.png" alt="Nivell 4 (part 2): Prova d'escriptura de pau a codi (correcte) i a proves (permís denegat)">
+
+      <p><strong>Repte 4:</strong> Creem l'usuari <code>biel</code> dins del grup <code>artistes</code> i li assignem la carpeta <code>/srv/pixelforge/art</code> amb <code>chown -R biel:artistes</code>, comprovant-ho amb <code>id biel</code> i <code>ls -ld</code>:</p>
+      <img src="../img/GU2_r4.1.png" alt="Repte 4: Verificació amb id biel i ls -ld /srv/pixelforge/art mostrant biel:artistes">
+
+      <h4>Nivell 5: Treball en equip i el bit SGID (<code>chmod g+s</code>)</h4>
+      <p><strong>Pas 5:</strong> Quan <code>nvidal</code> crea <code>mapa.py</code> a <code>codi</code>, el fitxer surt amb el seu grup privat <code>nvidal</code>. Perquè tots els fitxers nous heretin el grup de la carpeta (<code>programadors</code>), activem el bit <strong>SGID</strong> amb <code>sudo chmod g+s /srv/pixelforge/codi</code> (surt <code>drwxrws---</code>) i comprovem que en crear <code>so.py</code> ja agafa el grup <code>programadors</code>:</p>
+      <img src="../img/GU2_5.1.png" alt="Nivell 5 (part 1): Fitxer mapa.py creat per nvidal amb el seu grup privat nvidal abans d'activar SGID">
+      <img src="../img/GU2_5.2.png" alt="Nivell 5 (part 2): Comprovació dels permisos drwxrws--- a /srv/pixelforge/codi després de chmod g+s">
+      <img src="../img/GU2_5.3.png" alt="Nivell 5 (part 3): Fitxer so.py creat per nvidal heretant automàticament el grup programadors gràcies a SGID">
+
+      <p><strong>Repte 5:</strong> Donem permís d'escriptura i SGID al grup a la carpeta <code>proves</code> amb <code>sudo chmod g+ws /srv/pixelforge/proves</code>. Entrem com a <code>marc</code>, creem <code>test_marc.txt</code> i comprovem amb <code>ls -l</code> que hereta el grup <code>testers</code>:</p>
+      <img src="../img/GU2_r5.1.png" alt="Repte 5 (part 1): Activació de g+ws a /srv/pixelforge/proves i comprovació de drwxrwsr-x root testers">
+      <img src="../img/GU2_r5.2.png" alt="Repte 5 (part 2): Creació de test_marc.txt per marc heretant el grup testers">
+
+      <h4>Nivell 6: Carpeta compartida i <em>Sticky Bit</em> (<code>chmod +t</code>)</h4>
+      <p><strong>Pas 6:</strong> Activem el <strong>Sticky Bit</strong> a <code>/srv/pixelforge/compartit</code> (<code>drwxrwxrwt</code>) perquè tothom hi pugui escriure però ningú pugui esborrar els fitxers dels altres. Ho comprovem entrant com a <code>marc</code> i intentant esborrar <code>de_pau.txt</code> amb <code>rm</code>, que falla dient que l'operació no està permesa:</p>
+      <img src="../img/GU2_6.1.png" alt="Nivell 6 (part 1): Comprovació dels permisos drwxrwxrwt amb Sticky Bit a /srv/pixelforge/compartit">
+      <img src="../img/GU2_6.2.png" alt="Nivell 6 (part 2): Error d'operació no permesa quan marc intenta esborrar de_pau.txt">
+
+      <p><strong>Repte 6:</strong> Comprovem que amb el <em>Sticky Bit</em> l'usuari <code>marc</code> sí que pot crear el seu propi fitxer (<code>fitxer_de_marc.txt</code>) i esborrar-lo amb <code>rm</code>, perquè n'és el propietari:</p>
+      <img src="../img/GU2_r6.1.png" alt="Repte 6: Creació i eliminació correcta de fitxer_de_marc.txt per part del seu propietari marc">
+
+      <h4>Nivell 7: Permisos amb ACL (<code>getfacl</code> i <code>setfacl</code>)</h4>
+      <p><strong>Pas 7:</strong> Donem permís de lectura i accés a <code>marc</code> sobre la carpeta <code>codi</code> amb una ACL (<code>sudo setfacl -m u:marc:rx /srv/pixelforge/codi</code>) sense ficar-lo al grup <code>programadors</code>. Comprovem amb <code>getfacl</code> que surt <code>user:marc:r-x</code>, verifiquem que <code>marc</code> pot fer <code>ls</code> de la carpeta, i finalment li traiem el permís amb <code>setfacl -x u:marc</code>:</p>
+      <img src="../img/GU2_7.1.png" alt="Nivell 7 (part 1): Consulta amb getfacl /srv/pixelforge/codi mostrant user:marc:r-x">
+      <img src="../img/GU2_7.2.png" alt="Nivell 7 (part 2): Comprovació que marc pot llistar /srv/pixelforge/codi gràcies a l'ACL">
+      <img src="../img/GU2_7.3.png" alt="Nivell 7 (part 3): Comprovació amb getfacl després d'esborrar l'ACL de marc amb setfacl -x">
+
+      <p><strong>Repte 7:</strong> Afegim una ACL per defecte (<code>-d</code>) amb <code>sudo setfacl -d -m g:artistes:rwx /srv/pixelforge/compartit</code> i comprovem amb <code>getfacl</code> la línia <code>default:group:artistes:rwx</code> perquè el grup <code>artistes</code> tingui permís <code>rwx</code> a tot el que es creï de nou:</p>
+      <img src="../img/GU2_r7.1.png" alt="Repte 7: Aplicació de setfacl -d -m g:artistes:rwx i comprovació amb getfacl">
+
+      <h4>Nivell 8: <code>umask</code> i el bit SUID</h4>
+      <p><strong>Pas 8:</strong> A la primera captura provem <code>umask 027</code> i veiem que els fitxers nous surten amb permisos <code>640</code> (<code>666 - 027</code>) i les carpetes amb <code>750</code> (<code>777 - 027</code>). A la segona captura mirem el bit <strong>SUID</strong> (<code>s</code>) de <code>/usr/bin/passwd</code> (<code>-rwsr-xr-x</code>) i busquem amb <code>find /usr/bin -perm -4000</code> tots els binaris que s'executen amb permisos de <code>root</code>:</p>
+      <img src="../img/GU2_8.1.png" alt="Nivell 8 Part A: Prova de umask 027 creant prova2.txt (640) i prova2_dir (750)">
+      <img src="../img/GU2_8.2.png" alt="Nivell 8 Part B: Inspecció del bit SUID a /usr/bin/passwd i cerca amb find /usr/bin -perm -4000">
+
+      <p><strong>Repte 8:</strong> Amb la màscara <code>umask 137</code> tant el fitxer com la carpeta es creen amb permisos <strong><code>640</code></strong> (<code>-rw-r-----</code> i <code>drw-r-----</code>). El que passa d'estrany és que la màscara treu el permís <code>x</code> al propi usuari propietari de la carpeta, i com que el permís <code>x</code> és necessari per entrar a un directori, quan fem <code>cd carpeta_137</code> ens dona error de permís denegat:</p>
+      <img src="../img/GU2_r8.1.png" alt="Repte 8: Aplicació de umask 137, comprovació de drw-r----- i error de permís denegat en fer cd carpeta_137">
+
+      <p class="tornar-index"><a href="#index-apartats">↑ Tornar a l'índex</a></p>
+    </article>
+
+    <!-- ==================== APARTAT 5 ==================== -->
+    <article class="apartat" id="apartat5">
+      <h2>5. Quotes de disc</h2>
+      <p><em>Contingut pendent.</em></p>
+      <p class="tornar-index"><a href="#index-apartats">↑ Tornar a l'índex</a></p>
+    </article>
+
   </section>
 </main>
 
@@ -69,7 +486,7 @@
     </a>
     <span>Contingut sota llicència <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a></span>
   </p>
-  <p class="autoria">Autor/a: <strong>Nom Cognom1 Cognom2</strong> · Pràctica 0 · Sistemes Operatius (ISOPJ1)</p>
+  <p class="autoria">Autor/a: <strong>Alexander Urbina Lulo</strong> · Pràctica 0 · Sistemes Operatius (ISOPJ1)</p>
 </footer>
 
 </body>
