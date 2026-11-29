@@ -35,7 +35,7 @@
         <tr><td>3</td><td><a href="#apartat3">Assalt 3 · Particions i sistemes de fitxers</a></td></tr>
         <tr><td>4</td><td><a href="#apartat4">Assalt 4 · Usuaris i permisos NTFS</a></td></tr>
         <tr><td>5</td><td><a href="#apartat5">Assalt 5 · Còpies i tasques programades</a></td></tr>
-        <tr><td>6</td><td><a href="#apartat6">La porta final i resultat del duel</a></td></tr>
+        <tr><td>6</td><td><a href="#apartat6">La porta final</a></td></tr>
       </tbody>
     </table>
 
@@ -105,24 +105,10 @@
 
     <!-- ==================== APARTAT 6 ==================== -->
     <article class="apartat" id="apartat6">
-      <h2>6. La porta final i resultat del duel</h2>
+      <h2>6. La porta final</h2>
 
       <p><strong>Pas 6.1:</strong> Tirem <code>powershell -ExecutionPolicy Bypass -File C:\duel\porta.ps1 6</code> per obrir la porta final i comprovar que els cinc assalts estan superats. En ajuntar les cinc claus obtenim la frase secreta completa: <strong><code>+1000 D'AURA DUEL SUPERAT BRO</code></strong>:</p>
       <img src="../img/WinSprint2_6.1.png" alt="Porta final Pas 6.1: Sortida de porta.ps1 6 amb les cinc claus i la frase secreta">
-
-      <h3>Resum del duel: Windows vs. Ubuntu</h3>
-      <table class="taula-apartats">
-        <thead>
-          <tr><th>Assalt</th><th>On destaca Windows</th><th>On destaca Ubuntu</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>1. Processos</strong></td><td>Veure-ho tot en una finestra i mesurar l'impacte a l'arrencada.</td><td>Ordres curtes, control de senyals i deixar processos amb <code>nohup</code>.</td></tr>
-          <tr><td><strong>2. Formateig</strong></td><td>El formateig complet escriu zeros sense necessitar cap altra comanda.</td><td>Totes les eines (<code>dd</code>, <code>strings</code>, <code>sha256sum</code>) venen al sistema o a <code>apt</code>.</td></tr>
-          <tr><td><strong>3. Particions</strong></td><td>Encongir un volum en calent des d'un assistent sense desmuntar-lo.</td><td>Llegeix i escriu NTFS, mentre que Windows no munta <code>ext4</code> de sèrie.</td></tr>
-          <tr><td><strong>4. Permisos</strong></td><td>Permisos molt detallats (NTFS) i la pestanya <em>Effective Access</em>.</td><td>Model <code>rwx</code> fàcil de llegir amb <code>chmod</code> i ús puntual de <code>sudo</code>.</td></tr>
-          <tr><td><strong>5. Còpies</strong></td><td>El <em>Task Scheduler</em> fa de <code>cron</code> i <code>anacron</code> alhora en una sola eina.</td><td><code>cron</code> en text pla fàcil de copiar i <code>rsync</code> remot per SSH.</td></tr>
-        </tbody>
-      </table>
 
       <p class="tornar-index"><a href="#index-apartats">↑ Tornar a l'índex</a></p>
     </article>
