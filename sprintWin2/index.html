@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sprint 2 · Gestió de programari i usuaris</title>
+<title>Sprint 2 · El duel: Windows contra Ubuntu</title>
 <link rel="stylesheet" href="../css/estils.css">
 </head>
 <body>
@@ -11,13 +11,13 @@
 <header class="hero">
   <nav class="hero-nav">
     <a href="../index.html">Portada</a>
-    <a href="sprints.html">Índex de sprints Ubuntu</a>
-    <a href="sprintsWin.html">Índex de sprints Windows</a>
+    <a href="../sprints.html">Índex de sprints Ubuntu</a>
+    <a href="../sprintsWin.html">Índex de sprints Windows</a>
     <a href="https://github.com/alexanderjesusurbina-a11y/sistemes_operatius/tree/main" target="_blank" rel="noopener">Codi a GitHub ↗</a>
   </nav>
   <div class="hero-titol">
-    <p class="miguetes"><a href="../index.html">Portada</a> / <a href="../sprintsWin.html">Índex de sprints</a> / Sprint 2</p>
-    <h1>Sprint 2 · Gestió de programari i usuaris</h1>
+    <p class="miguetes"><a href="../index.html">Portada</a> / <a href="../sprintsWin.html">Índex de sprints Windows</a> / Sprint 2</p>
+    <h1>Sprint 2 · El duel: Windows contra Ubuntu</h1>
     <p class="subtitol">Índex d'apartats d'aquest sprint</p>
   </div>
 </header>
@@ -30,35 +30,103 @@
         <tr><th>#</th><th>Apartat</th></tr>
       </thead>
       <tbody>
-        <tr><td>1</td><td><a href="#apartat1">Gestors de paquets</a></td></tr>
-        <tr><td>2</td><td><a href="#apartat2">Permisos i propietaris d'arxius</a></td></tr>
+        <tr><td>1</td><td><a href="#apartat1">Assalt 1 · Processos</a></td></tr>
+        <tr><td>2</td><td><a href="#apartat2">Assalt 2 · Formateig i recuperació</a></td></tr>
+        <tr><td>3</td><td><a href="#apartat3">Assalt 3 · Particions i sistemes de fitxers</a></td></tr>
+        <tr><td>4</td><td><a href="#apartat4">Assalt 4 · Usuaris i permisos NTFS</a></td></tr>
+        <tr><td>5</td><td><a href="#apartat5">Assalt 5 · Còpies i tasques programades</a></td></tr>
+        <tr><td>6</td><td><a href="#apartat6">La porta final i resultat del duel</a></td></tr>
       </tbody>
     </table>
 
+    <!-- ==================== APARTAT 1 ==================== -->
     <article class="apartat" id="apartat1">
-      <h2>1. Gestors de paquets</h2>
-      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod
-         tempor incididunt ut labore et dolore magna aliqua. El gestor de
-         paquets permet <strong>instal·lar, actualitzar i eliminar</strong>
-         programari de manera controlada.</p>
-      <ul>
-        <li>Actualitzar la llista de paquets disponibles.</li>
-        <li>Instal·lar un paquet nou.</li>
-        <li>Eliminar un paquet que ja no es fa servir.</li>
-      </ul>
+      <h2>1. Assalt 1 · Processos</h2>
+      <p>Preparem el ring afegint un disc virtual d'1 GB en GPT com a unitat <code>PROVES (E:)</code> en NTFS i creant l'script de comprovació <code>C:\duel\porta.ps1</code>. En aquest primer assalt engeguem un procés minador amb un bucle infinit a PowerShell per localitzar-lo, canviar-li la prioritat, pausar-lo i tancar-lo.</p>
+
+      <p><strong>Pas 1.1:</strong> Engeguem el minador i el localitzem tant a la pestanya <em>Details</em> de l'Administrador de tasques com amb <code>Get-Process | Sort-Object CPU -Descending</code>: és el <code>powershell.exe</code> amb <strong>PID 3432</strong>. Li baixem la prioritat a <em>Low</em> (<code>Idle</code> a PowerShell), comprovem el canvi i passem la porta 1 (<code>porta.ps1 1</code>), que ens dona la clau <strong><code>+1000</code></strong>:</p>
+      <img src="../img/WinSprint2_1.1.png" alt="Assalt 1 Pas 1.1: Administrador de tasques amb powershell.exe PID 3432 en prioritat Low i porta 1 oberta">
+
+      <p><strong>Pas 1.2:</strong> Obrim el Monitor de recursos (<code>resmon</code>), anem a la pestanya <em>CPU</em> i suspenem el procés <code>powershell.exe</code> (PID 3432). Això equival al <code>kill -STOP</code> d'Ubuntu: passa a estat <strong>Suspended</strong> i el consum de CPU baixa a 0 (després el reprenem i el tanquem):</p>
+      <img src="../img/WinSprint2_1.2.png" alt="Assalt 1 Pas 1.2: Monitor de recursos mostrant powershell.exe en estat Suspended">
+
+      <p><strong>Pas 1.3:</strong> Revisem la pestanya <em>Startup</em> de l'Administrador de tasques per mirar la columna <em>Startup impact</em> (per exemple, Microsoft OneDrive té impacte <strong>High</strong>, Windows Security <strong>Medium</strong> i VirtualBox Guest Additions <strong>Low</strong>), que permet desactivar programes que alenteixen l'inici:</p>
+      <img src="../img/WinSprint2_1.3.png" alt="Assalt 1 Pas 1.3: Pestanya Startup de l'Administrador de tasques amb la columna Startup impact">
+
       <p class="tornar-index"><a href="#index-apartats">↑ Tornar a l'índex</a></p>
     </article>
+
+    <!-- ==================== APARTAT 2 ==================== -->
     <article class="apartat" id="apartat2">
-      <h2>2. Permisos i propietaris d'arxius</h2>
-      <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi
-         ut aliquip ex ea commodo consequat. Cada arxiu té un
-         <strong>propietari, un grup i uns permisos</strong> que en determinen
-         l'accés.</p>
-      <img src="../img/exemple.svg" alt="Exemple de captura de pantalla dels permisos d'un arxiu">
-      <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum
-         dolore eu fugiat nulla pariatur.</p>
+      <h2>2. Assalt 2 · Formateig i recuperació</h2>
+      <p>Repetim la prova de recuperació de fitxers d'Ubuntu però comparant el <strong>formateig ràpid</strong> i el <strong>formateig complet</strong> de Windows sobre la unitat <code>E:</code> amb la mateixa eina (QPhotoRec).</p>
+
+      <p><strong>Pas 2.1:</strong> Copiem <code>foto.jpg</code> i <code>apunts.pdf</code> a <code>E:\</code> i guardem els seus hashes SHA-256 a <code>C:\duel\originals.txt</code> amb <code>Get-FileHash</code>. Fem un <strong>formateig ràpid</strong> (només esborra l'índex), passem QPhotoRec i comprovem que els fitxers recuperats (<code>f0016024.jpg</code> i <code>f0016072.pdf</code>) tenen exactament els mateixos hashes (<code>DE59ED93...</code> i <code>C2CB5821...</code>). Obrim la porta 2 amb la clau <strong><code>D'AURA</code></strong>:</p>
+      <img src="../img/WinSprint2_2.1.png" alt="Assalt 2 Pas 2.1: Hashes SHA-256 coincidents després del formateig ràpid i porta 2 oberta">
+
+      <p><strong>Pas 2.2:</strong> Ara fem un <strong>formateig complet</strong> (desmarcant <em>Formato rápido</em>), que a Windows sobreescriu tot el disc amb zeros com el <code>dd if=/dev/zero</code> d'Ubuntu. Tornem a passar QPhotoRec a <code>C:\duel\despres</code> i veiem amb <code>Get-ChildItem</code> i a l'Explorador que només surt <code>report.xml</code>: ja no queda cap fitxer recuperable:</p>
+      <img src="../img/WinSprint2_2.2.png" alt="Assalt 2 Pas 2.2: Carpeta despres només amb report.xml després del formateig complet">
+
       <p class="tornar-index"><a href="#index-apartats">↑ Tornar a l'índex</a></p>
     </article>
+
+    <!-- ==================== APARTAT 3 ==================== -->
+    <article class="apartat" id="apartat3">
+      <h2>3. Assalt 3 · Particions i sistemes de fitxers</h2>
+
+      <p><strong>Pas 3.1:</strong> Des de <em>Disk Management</em> reduïm la partició <code>PROVES (E:)</code> en calent (400 MB) sense desmuntar-la i creem el volum NTFS <strong>RADIOLOGIA</strong> amb mida de clúster de <strong>64K</strong>, muntat dins la carpeta buida <code>C:\duel\radiologia</code> en lloc d'assignar-li una lletra. Comprovem amb <code>fsutil fsinfo ntfsinfo</code> que marca <code>Bytes Per Cluster : 65536 (64 KB)</code> i obrim la porta 3 (clau <strong><code>DUEL</code></strong>). També comparem les propietats del fitxer <code>informe.txt</code> (3.000 bytes): a <code>E:\</code> ocupa <strong>4,00 KB</strong> al disc i a <code>C:\duel\radiologia</code> ocupa <strong>64,0 KB</strong> per la fragmentació interna:</p>
+      <img src="../img/WinSprint2_3.1.png" alt="Assalt 3 Pas 3.1: Disk Management, fsutil amb clúster de 64 KB, propietats comparades i porta 3 oberta">
+
+      <p class="tornar-index"><a href="#index-apartats">↑ Tornar a l'índex</a></p>
+    </article>
+
+    <!-- ==================== APARTAT 4 ==================== -->
+    <article class="apartat" id="apartat4">
+      <h2>4. Assalt 4 · Usuaris i permisos NTFS</h2>
+
+      <p><strong>Pas 4.1:</strong> Creem els usuaris <code>ona</code> i <code>pau</code> i el grup <code>artistes</code> (on només afegim <code>ona</code>). A <code>C:\PixelForge\art</code> deshabilitem l'herència, eliminem els permisos de <em>Users</em> i <em>Authenticated Users</em> i donem permís de modificació (<code>M</code>) a <code>artistes</code>, revisant-ho amb <code>icacls</code> (<code>artistes:(OI)(CI)(M)</code>). A la pestanya <em>Effective Access</em> veiem totes les creus vermelles per a <code>pau</code>, i ho comprovem amb <code>runas</code>: en Pau rep <em>Access is denied</em> en crear <code>pau.txt</code>, mentre que l'Ona crea i llegeix <code>ona.txt</code>. Obrim la porta 4 amb la clau <strong><code>SUPERAT</code></strong>:</p>
+      <img src="../img/WinSprint2_4.1.png" alt="Assalt 4 Pas 4.1: Effective Access de pau, icacls, proves amb runas i porta 4 oberta">
+
+      <p class="tornar-index"><a href="#index-apartats">↑ Tornar a l'índex</a></p>
+    </article>
+
+    <!-- ==================== APARTAT 5 ==================== -->
+    <article class="apartat" id="apartat5">
+      <h2>5. Assalt 5 · Còpies i tasques programades</h2>
+
+      <p><strong>Pas 5.1:</strong> Fem una còpia mirall amb <code>robocopy C:\PixelForge E:\copies\pixelforge /MIR</code> (com <code>rsync -a --delete</code>). Esborrem <code>ona.txt</code> de l'original i fem una simulació amb <code>/MIR /L</code> (<code>/L</code> és com <code>--dry-run</code>): ens avisa amb <code>*EXTRA File 7 ona.txt</code> que el mirall l'esborraria també de la còpia. El recuperem des de la còpia amb <code>robocopy</code> i comprovem amb <code>Get-Content</code> que torna a tenir el text <code>hola</code>:</p>
+      <img src="../img/WinSprint2_5.1.png" alt="Assalt 5 Pas 5.1: Simulació robocopy /MIR /L amb *EXTRA File i recuperació d'ona.txt">
+
+      <p><strong>Pas 5.2:</strong> Al <em>Task Scheduler</em> programem la tasca <strong>Copia de la nit</strong> executant <code>robocopy</code> amb <code>/LOG+:E:\copies\copia.log</code>, dos desencadenadors (<em>Daily</em> a les 2:00 AM i <em>At log on</em>) i la casella per executar-la tan aviat com es pugui si l'equip estava apagat (que combina <code>cron</code> i <code>anacron</code> en una sola opció). L'executem, mirem el final del registre amb <code>Get-Content -Tail 8</code> i obrim la porta 5 amb la clau <strong><code>BRO</code></strong>:</p>
+      <img src="../img/WinSprint2_5.2.png" alt="Assalt 5 Pas 5.2: Tasca Copia de la nit al Task Scheduler, registre copia.log i porta 5 oberta">
+
+      <p class="tornar-index"><a href="#index-apartats">↑ Tornar a l'índex</a></p>
+    </article>
+
+    <!-- ==================== APARTAT 6 ==================== -->
+    <article class="apartat" id="apartat6">
+      <h2>6. La porta final i resultat del duel</h2>
+
+      <p><strong>Pas 6.1:</strong> Tirem <code>powershell -ExecutionPolicy Bypass -File C:\duel\porta.ps1 6</code> per obrir la porta final i comprovar que els cinc assalts estan superats. En ajuntar les cinc claus obtenim la frase secreta completa: <strong><code>+1000 D'AURA DUEL SUPERAT BRO</code></strong>:</p>
+      <img src="../img/WinSprint2_6.1.png" alt="Porta final Pas 6.1: Sortida de porta.ps1 6 amb les cinc claus i la frase secreta">
+
+      <h3>Resum del duel: Windows vs. Ubuntu</h3>
+      <table class="taula-apartats">
+        <thead>
+          <tr><th>Assalt</th><th>On destaca Windows</th><th>On destaca Ubuntu</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>1. Processos</strong></td><td>Veure-ho tot en una finestra i mesurar l'impacte a l'arrencada.</td><td>Ordres curtes, control de senyals i deixar processos amb <code>nohup</code>.</td></tr>
+          <tr><td><strong>2. Formateig</strong></td><td>El formateig complet escriu zeros sense necessitar cap altra comanda.</td><td>Totes les eines (<code>dd</code>, <code>strings</code>, <code>sha256sum</code>) venen al sistema o a <code>apt</code>.</td></tr>
+          <tr><td><strong>3. Particions</strong></td><td>Encongir un volum en calent des d'un assistent sense desmuntar-lo.</td><td>Llegeix i escriu NTFS, mentre que Windows no munta <code>ext4</code> de sèrie.</td></tr>
+          <tr><td><strong>4. Permisos</strong></td><td>Permisos molt detallats (NTFS) i la pestanya <em>Effective Access</em>.</td><td>Model <code>rwx</code> fàcil de llegir amb <code>chmod</code> i ús puntual de <code>sudo</code>.</td></tr>
+          <tr><td><strong>5. Còpies</strong></td><td>El <em>Task Scheduler</em> fa de <code>cron</code> i <code>anacron</code> alhora en una sola eina.</td><td><code>cron</code> en text pla fàcil de copiar i <code>rsync</code> remot per SSH.</td></tr>
+        </tbody>
+      </table>
+
+      <p class="tornar-index"><a href="#index-apartats">↑ Tornar a l'índex</a></p>
+    </article>
+
   </section>
 </main>
 
@@ -69,7 +137,7 @@
     </a>
     <span>Contingut sota llicència <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a></span>
   </p>
-  <p class="autoria">Autor/a: <strong>Nom Cognom1 Cognom2</strong> · Pràctica 0 · Sistemes Operatius (ISOPJ1)</p>
+  <p class="autoria">Autor/a: <strong>Alexander Urbina Lulo</strong> · Pràctica 0 · Sistemes Operatius (ISOPJ1)</p>
 </footer>
 
 </body>

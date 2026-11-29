@@ -34,7 +34,6 @@
         <tr><td>2</td><td><a href="#apartat2">Gestió de processos</a></td></tr>
         <tr><td>3</td><td><a href="#apartat3">Còpies de seguretat i automatització de tasques</a></td></tr>
         <tr><td>4</td><td><a href="#apartat4">Gestió d'usuaris, grups i permisos</a></td></tr>
-        <tr><td>5</td><td><a href="#apartat5">Quotes de disc</a></td></tr>
       </tbody>
     </table>
 
@@ -312,7 +311,71 @@
     <!-- ==================== APARTAT 3 ==================== -->
     <article class="apartat" id="apartat3">
       <h2>3. Còpies de seguretat i automatització de tasques</h2>
-      <p><em>Contingut pendent.</em></p>
+
+      <h3>3.1 Teoria: Còpies de seguretat i automatització</h3>
+
+      <h4>Tipus de còpies de seguretat</h4>
+      <p>Una còpia de seguretat només serveix si està separada de les dades originals i si comprovem que es pot restaurar. Segons què copien cada vegada, n'hi ha de tres tipus:</p>
+      <ul>
+        <li><strong>Completa:</strong> Copia totes les dades senceres cada vegada. Ocupa més espai i és la més lenta, però per restaurar només ens fa falta l'última còpia completa.</li>
+        <li><strong>Diferencial:</strong> Copia tot el que ha canviat des de l'última còpia completa. Cada dia ocupa una mica més, però per restaurar només necessitem la completa i l'última diferencial.</li>
+        <li><strong>Incremental:</strong> Només copia el que ha canviat des de l'última còpia (sigui completa o incremental). És la més ràpida i la que ocupa menys espai, però per restaurar cal tenir la completa i totes les incrementals posteriors.</li>
+      </ul>
+      <p>Com a bona pràctica es segueix la <strong>regla 3-2-1</strong>: guardar 3 còpies de les dades, en 2 suports diferents i amb almenys 1 còpia fora de l'edifici. També cal tenir clar que un <strong>RAID no és una còpia de seguretat</strong>: protegeix si falla un disc, però si esborrem un fitxer o entra un virus, el canvi es replica a tots els discos.</p>
+
+      <h4>Comandes de còpia</h4>
+      <ul>
+        <li><strong><code>cp</code>:</strong> És una còpia simple i no intel·ligent en local. Ho torna a copiar tot sense mirar si els fitxers han canviat o no (amb <code>cp -a</code> mantenim carpetes, permisos i dates).</li>
+        <li><strong><code>rsync</code>:</strong> És una còpia intel·ligent (incremental): només copia els fitxers nous o modificats. De forma opcional podem esborrar del destí el que hem tret de l'origen (<code>--delete</code>), i no es limita a local: també funciona entre màquines remotes per <strong>SSH</strong>.</li>
+        <li><strong><code>dd</code>:</strong> No copia fitxers individuals, sinó blocs sencers (sector a sector), incloent-hi el sistema de fitxers. Serveix per clonar un disc o fer una imatge exacta d'una partició sencera.</li>
+      </ul>
+
+      <h4>Programes de còpia</h4>
+      <ul>
+        <li><strong>Déjà Dup:</strong> Aplicació gràfica d'Ubuntu («Còpies de seguretat») pensada per fer còpies completes i incrementals de carpetes, amb opció de xifratge i programació automàtica.</li>
+        <li><strong>Duplicity:</strong> Eina de línia d'ordres que actua com a motor per sota de Déjà Dup per fer còpies incrementals, comprimides i xifrades tant en local com cap a servidors remots.</li>
+      </ul>
+
+      <h4>Automatització de tasques (<code>cron</code> i <code>anacron</code>)</h4>
+      <ul>
+        <li><strong><code>cron</code>:</strong> Executa tasques automàtiques en un minut, hora i dia concrets (es configura amb <code>crontab -e</code> mitjançant 5 camps de temps). Si a aquella hora la màquina està apagada, la tasca no s'executa i es perd.</li>
+        <li><strong><code>anacron</code>:</strong> Fa la mateixa funció per a tasques periòdiques (cada dia, setmana o mes a <code>/etc/anacrontab</code>), però si a l'hora d'executar-se l'equip estava apagat, llança les tasques pendents automàticament quan torna a engegar.</li>
+      </ul>
+
+      <h3>3.2 Pràctica: Escape room – L'arxiu perdut</h3>
+
+      <h4>Nivell 0: Preparar el disc i la sala</h4>
+      <p><strong>Pas 0.1:</strong> Afegim un disc virtual d'1 GB (<code>/dev/sdc</code>), hi fem dues particions amb <code>fdisk</code> (<code>sdc1</code> de 800 MB etiquetada <code>copies</code> i <code>sdc2</code> etiquetada <code>caixa</code>), les formatem en <code>ext4</code> i les afegim a <code>/etc/fstab</code>. Comprovem amb <code>lsblk -f /dev/sdc</code> que totes dues estan muntades a <code>/mnt/copies</code> i <code>/mnt/caixa</code>:</p>
+      <img src="../img/CS_0.1.png" alt="Escape room Pas 0.1: Sortida de lsblk -f /dev/sdc amb copies i caixa muntades">
+
+      <p><strong>Pas 0.2:</strong> Creem els scripts <code>crea_sala.sh</code> i <code>desastre.sh</code> dins de <code>~/escape</code>, els donem permís d'execució i tirem <code>./crea_sala.sh</code> per preparar les carpetes i les claus del joc:</p>
+      <img src="../img/CS_0.2.png" alt="Escape room Pas 0.2: Execució de ./crea_sala.sh">
+
+      <h4>Sala 1: Còpia amb <code>cp</code></h4>
+      <p><strong>Pas 1.1:</strong> Després de fer una còpia de la sala a <code>/mnt/copies/sala_cp</code> amb <code>cp -a</code>, provoquem el primer desastre amb <code>./desastre.sh 1</code>. En fer <code>ls ~/sala</code> veiem que la carpeta <code>expedients</code> ha desaparegut:</p>
+      <img src="../img/CS_1.1.png" alt="Escape room Sala 1 Pas 1.1: Comprovació amb ls ~/sala després del desastre 1">
+
+      <p><strong>Pas 1.2:</strong> Recuperem la carpeta des de la còpia amb <code>cp -a /mnt/copies/sala_cp/expedients ~/sala/</code> i llegim la primera clau amb <code>cat ~/sala/expedients/clau1.txt</code> (<strong><code>UNA</code></strong>):</p>
+      <img src="../img/CS_1.2.png" alt="Escape room Sala 1 Pas 1.2: Recuperació i lectura de la clau 1 (UNA)">
+
+      <h4>Sala 2: Còpia incremental amb <code>rsync</code></h4>
+      <p><strong>Pas 2.1:</strong> Fem una còpia incremental amb <code>rsync -av</code> i provoquem el desastre 2 (esborra <code>clau2.txt</code>). Abans de tornar a sincronitzar amb <code>--delete</code>, ho simulem amb <code>rsync -av --delete --dry-run</code> i veiem l'avís <code>deleting fotos/clau2.txt</code>: si ho haguéssim tirat de debò, hauríem perdut la clau també de la còpia:</p>
+      <img src="../img/CS_2.1.png" alt="Escape room Sala 2 Pas 2.1: Simulació rsync --delete --dry-run avisant de deleting fotos/clau2.txt">
+
+      <p><strong>Pas 2.2:</strong> Recuperem la clau des de <code>/mnt/copies/sala_rsync/fotos/clau2.txt</code> cap a <code>~/sala/fotos/</code> amb <code>rsync</code> i la llegim amb <code>cat</code> (<strong><code>CÒPIA</code></strong>):</p>
+      <img src="../img/CS_2.2.png" alt="Escape room Sala 2 Pas 2.2: Lectura de la clau 2 (CÒPIA)">
+
+      <p><strong>Pas 2.3:</strong> Esborrem <code>cita.txt</code> de l'original i sincronitzem amb <code>rsync -av --delete --backup --backup-dir=/mnt/copies/esborrats</code>. Amb <code>ls -R /mnt/copies/esborrats</code> comprovem que el fitxer eliminat s'ha guardat a part per seguretat:</p>
+      <img src="../img/CS_2.3.png" alt="Escape room Sala 2 Pas 2.3: Comprovació de cita.txt dins de /mnt/copies/esborrats">
+
+      <h4>Sala 3: Imatge de partició amb <code>dd</code></h4>
+      <p><strong>Pas 3.1:</strong> Desmuntem <code>/mnt/caixa</code>, en fem una imatge sencera amb <code>dd if=/dev/sdc2 of=/mnt/copies/caixa.img bs=1M</code> i comprovem amb <code>sha256sum</code> que els dos hashes són idèntics (<code>b23e81d2...</code>). Després tirem <code>./desastre.sh 3</code>, que formata la partició i la deixa només amb <code>lost+found</code>; la desmuntem, restaurem la imatge invertint <code>if</code> i <code>of</code>, tornem a muntar i recuperem la clau 3 (<strong><code>SENSE</code></strong>):</p>
+      <img src="../img/CS_3.1.png" alt="Escape room Sala 3 Pas 3.1: Imatge amb dd, hashes SHA-256 iguals, desastre 3, restauració i clau 3 (SENSE)">
+
+      <h4>Sala 4: Còpies gràfiques amb Déjà Dup</h4>
+      <p><strong>Pas 4.1:</strong> Configurem Déjà Dup (Respaldos) per copiar <code>~/sala</code> a <code>/mnt/copies/dejadup</code> i fem dues còpies (una completa i una incremental). Quan provoquem el desastre 4 desapareix <code>clau4.txt</code>, el restaurem des de l'aplicació i llegim la clau 4 amb <code>cat</code> (<strong><code>PROVAR</code></strong>):</p>
+      <img src="../img/CS_4.1.png" alt="Escape room Sala 4 Pas 4.1: Finestra de Déjà Dup amb les dues còpies i recuperació de la clau 4 (PROVAR)">
+
       <p class="tornar-index"><a href="#index-apartats">↑ Tornar a l'índex</a></p>
     </article>
 
@@ -466,13 +529,103 @@
       <p><strong>Repte 8:</strong> Amb la màscara <code>umask 137</code> tant el fitxer com la carpeta es creen amb permisos <strong><code>640</code></strong> (<code>-rw-r-----</code> i <code>drw-r-----</code>). El que passa d'estrany és que la màscara treu el permís <code>x</code> al propi usuari propietari de la carpeta, i com que el permís <code>x</code> és necessari per entrar a un directori, quan fem <code>cd carpeta_137</code> ens dona error de permís denegat:</p>
       <img src="../img/GU2_r8.1.png" alt="Repte 8: Aplicació de umask 137, comprovació de drw-r----- i error de permís denegat en fer cd carpeta_137">
 
-      <p class="tornar-index"><a href="#index-apartats">↑ Tornar a l'índex</a></p>
-    </article>
+      <!-- ==================== 4.3 ENTORN D'USUARI (3a PART) ==================== -->
+      <h3>4.3 Pràctica: Entorn d'usuari i valors per defecte (3a Part – El kit de benvinguda)</h3>
 
-    <!-- ==================== APARTAT 5 ==================== -->
-    <article class="apartat" id="apartat5">
-      <h2>5. Quotes de disc</h2>
-      <p><em>Contingut pendent.</em></p>
+      <h4>Nivell 0: Els fitxers ocults i <code>/etc/skel</code></h4>
+      <p><strong>Pas 0.1:</strong> Fem <code>ls -a</code> a la nostra carpeta personal per veure els fitxers i carpetes ocults (els que comencen per punt, com <code>.bashrc</code>, <code>.profile</code> i <code>.bash_logout</code>):</p>
+      <img src="../img/GU3_0.1.png" alt="Entorn d'usuari Nivell 0 Pas 0.1: Llistat de fitxers ocults amb ls -a">
+
+      <p><strong>Pas 0.2:</strong> Mirem la carpeta model amb <code>ls -la /etc/skel</code>. Tot el que posem aquí es copia automàticament dins la carpeta personal de cada usuari nou que creem:</p>
+      <img src="../img/GU3_0.2.png" alt="Entorn d'usuari Nivell 0 Pas 0.2: Contingut inicial de /etc/skel">
+
+      <p><strong>Pas 0.3:</strong> Comparem amb <code>sudo diff /etc/skel/.bashrc /home/pau/.bashrc</code>. Com que no surt res per pantalla, confirmem que els dos fitxers són exactament iguals:</p>
+      <img src="../img/GU3_0.3.png" alt="Entorn d'usuari Nivell 0 Pas 0.3: Comprovació amb diff sense diferències">
+
+      <p><strong>Repte 0:</strong> Obrim el gestor de fitxers gràfic a <code>/home/so</code> i premem <code>Ctrl+H</code> per mostrar els fitxers ocults (<code>.bashrc</code>, <code>.profile</code>, <code>.cache</code>, etc.):</p>
+      <img src="../img/GU3_r0.1.png" alt="Entorn d'usuari Repte 0: Fitxers ocults visibles al gestor de fitxers amb Ctrl+H">
+
+      <h4>Nivell 1: Llegir la configuració de <code>bash</code></h4>
+      <p><strong>Pas 1.1:</strong> Busquem els àlies predefinits del nostre <code>.bashrc</code> amb <code>grep -n alias ~/.bashrc</code> (com <code>ll='ls -alF'</code>, <code>la='ls -A'</code> o <code>l='ls -CF'</code>):</p>
+      <img src="../img/GU3_1.1.png" alt="Entorn d'usuari Nivell 1 Pas 1.1: Llistat d'àlies dins de ~/.bashrc amb grep -n alias">
+
+      <p><strong>Pas 1.2:</strong> Preguntem a bash què és <code>ll</code> amb <code>type ll</code> i comprova que no és un programa, sinó un àlies de <code>ls -alF</code>:</p>
+      <img src="../img/GU3_1.2.png" alt="Entorn d'usuari Nivell 1 Pas 1.2: Sortida de type ll">
+
+      <p><strong>Pas 1.3:</strong> Mirem quantes comandes guarda l'historial amb <code>grep -n HIST ~/.bashrc</code>: per defecte <code>HISTSIZE=1000</code> i <code>HISTFILESIZE=2000</code>:</p>
+      <img src="../img/GU3_1.3.png" alt="Entorn d'usuari Nivell 1 Pas 1.3: Consulta de HISTSIZE i HISTFILESIZE amb grep -n HIST">
+
+      <p><strong>Repte 1:</strong> Provem <code>type</code> amb <code>la</code>, <code>cd</code> i <code>nano</code>. Veiem que <strong><code>la</code></strong> és un àlies (<code>ls -A</code>), <strong><code>cd</code></strong> és una ordre interna de bash (<em>builtin</em>) i <strong><code>nano</code></strong> és un programa extern situat a <code>/usr/bin/nano</code>:</p>
+      <img src="../img/GU3_r1.1.png" alt="Entorn d'usuari Repte 1: Resultat de type la, type cd i type nano">
+
+      <h4>Nivell 2: Personalitzar el nostre <code>.bashrc</code></h4>
+      <p><strong>Pas 2.1:</strong> Fem una còpia de seguretat del <code>.bashrc</code>, hi afegim al final el prompt <code>[ADMIN]</code>, l'àlies <code>nous='tail -4 /etc/passwd'</code> i un missatge de benvinguda. Tirem <code>source ~/.bashrc</code> perquè s'apliqui al moment i provem l'àlies <code>nous</code>:</p>
+      <img src="../img/GU3_2.1.png" alt="Entorn d'usuari Nivell 2 Pas 2.1: Aplicació de ~/.bashrc amb source, prompt [ADMIN] i àlies nous">
+
+      <p><strong>Repte 2:</strong> Afegim <code>HISTSIZE=5000</code> al final del <code>.bashrc</code> (les últimes línies manen sobre les anteriors), obrim una pestanya nova i comprovem amb <code>echo $HISTSIZE</code> que ara marca <strong><code>5000</code></strong>:</p>
+      <img src="../img/GU3_r2.1.png" alt="Entorn d'usuari Repte 2: Pestanya nova comprovant echo $HISTSIZE amb valor 5000">
+
+      <h4>Nivell 3: Shell de login, terminal normal i <code>.bash_logout</code></h4>
+      <p><strong>Pas 3.1:</strong> Entrem com a <code>pau</code> (<code>su - pau</code>) i provem <code>nous</code>: dona error d'ordre no trobada perquè els canvis al nostre <code>~/.bashrc</code> només afecten el nostre usuari:</p>
+      <img src="../img/GU3_3.1.png" alt="Entorn d'usuari Nivell 3 Pas 3.1: Error en provar l'àlies nous des de l'usuari pau">
+
+      <p><strong>Pas 3.2:</strong> Amb <code>shopt login_shell</code> veiem que un terminal normal d'escriptori dona <code>off</code> (només llegeix <code>.bashrc</code>). En obrir un shell de login amb <code>bash -l</code> passa a <code>on</code> i llegeix primer <code>.profile</code>:</p>
+      <img src="../img/GU3_3.2.png" alt="Entorn d'usuari Nivell 3 Pas 3.2: Comparació de shopt login_shell off i on amb bash -l">
+
+      <p><strong>Pas 3.3:</strong> Afegim un missatge de comiat al nostre <code>~/.bash_logout</code> i comprovem que, quan sortim del shell de login amb <code>exit</code>, surt per pantalla <em>«Fins aviat, so. Sessió tancada.»</em>:</p>
+      <img src="../img/GU3_3.3.png" alt="Entorn d'usuari Nivell 3 Pas 3.3: Execució de ~/.bash_logout en fer exit del shell de login">
+
+      <p><strong>Repte 3:</strong> Comparem <code>su pau</code> (sense guió) amb <code>su - pau</code> (amb guió). Amb <code>su pau</code> no és un shell de login (<code>login_shell off</code>) i ens deixa a la carpeta on érem (<code>/home/so</code>); en canvi, amb <code>su - pau</code> obre un shell de login (<code>login_shell on</code>), carrega l'entorn de <code>pau</code> i ens porta al seu <code>/home/pau</code>:</p>
+      <img src="../img/GU3_r3.1.png" alt="Entorn d'usuari Repte 3: Diferència entre su pau i su - pau amb shopt login_shell i pwd">
+
+      <h4>Nivell 4: Preparar el kit de benvinguda a <code>/etc/skel</code></h4>
+      <p><strong>Pas 4.1:</strong> Després de fer còpies dels fitxers originals a <code>~/copies</code>, creem dins de <code>/etc/skel</code> el fitxer <code>BENVINGUDA.txt</code> i la carpeta <code>projectes</code>, i personalitzem <code>.bashrc</code>, <code>.profile</code> i <code>.bash_logout</code>. Ho comprovem amb <code>ls -la /etc/skel</code>:</p>
+      <img src="../img/GU3_4.1.png" alt="Entorn d'usuari Nivell 4 Pas 4.1: Contingut de /etc/skel amb BENVINGUDA.txt i projectes">
+
+      <p><strong>Pas 4.2:</strong> Amb <code>diff ~/copies/skel_bashrc /etc/skel/.bashrc</code> veiem les línies noves del kit que hem afegit (prompt <code>[PixelForge]</code> i els àlies <code>projectes</code> i <code>ajuda</code>):</p>
+      <img src="../img/GU3_4.2.png" alt="Entorn d'usuari Nivell 4 Pas 4.2: Diferències al .bashrc model amb diff">
+
+      <p><strong>Repte 4:</strong> Afegim al final de <code>/etc/skel/.bashrc</code> un tercer àlies (<code>alias equip='groups'</code>) i comprovem amb <code>diff</code> que queda registrat al fitxer model:</p>
+      <img src="../img/GU3_r4.1.png" alt="Entorn d'usuari Repte 4 (part 1): Edició de /etc/skel/.bashrc afegint alias equip='groups'">
+      <img src="../img/GU3_r4.2.png" alt="Entorn d'usuari Repte 4 (part 2): Comprovació amb diff que s'ha afegit l'àlies equip">
+
+      <h4>Nivell 5: Comprovar el kit amb un usuari nou (<code>ona</code>) i un d'antic (<code>nvidal</code>)</h4>
+      <p><strong>Pas 5.1:</strong> Creem la usuària <code>ona</code> amb <code>adduser</code> i hi entrem amb <code>su - ona</code>. Surt el missatge de benvinguda del <code>.profile</code>, el prompt <code>[PixelForge]</code>, funcionen els àlies <code>ajuda</code> i <code>projectes</code> (amb <code>pwd</code> a <code>/var/ona/projectes</code>) i en sortir amb <code>exit</code> surt el comiat del <code>.bash_logout</code>:</p>
+      <img src="../img/GU3_5.1.png" alt="Entorn d'usuari Nivell 5 Pas 5.1: Sessió de su - ona provant ajuda, projectes, pwd i exit">
+
+      <p><strong>Pas 5.2:</strong> Comprovem amb <code>sudo ls -a /home/nvidal</code> que la Núria no té ni <code>BENVINGUDA.txt</code> ni <code>projectes</code>, perquè <code>/etc/skel</code> només es copia en el moment de crear un compte nou:</p>
+      <img src="../img/GU3_5.2.png" alt="Entorn d'usuari Nivell 5 Pas 5.2: Comprovació que /home/nvidal no té el kit">
+
+      <p><strong>Repte 5:</strong> Copiem el fitxer a mà amb <code>sudo cp /etc/skel/BENVINGUDA.txt /home/nvidal/</code> i ho mirem amb <code>sudo ls -l /home/nvidal</code>. El problema és que el fitxer queda com a propietat de <strong><code>root:root</code></strong> (<code>-rw-r--r--</code>), així que la Núria el podrà llegir però no el podrà modificar (caldrà canviar-ne el propietari amb <code>chown</code>):</p>
+      <img src="../img/GU3_r5.1.png" alt="Entorn d'usuari Repte 5: Còpia de BENVINGUDA.txt a /home/nvidal quedant com a propietat de root">
+
+      <h4>Nivell 6: Les regles per defecte d'<code>useradd</code> (<code>/etc/default/useradd</code>)</h4>
+      <p><strong>Pas 6.1:</strong> Creem <code>quim</code> amb <code>sudo useradd -m -c "Quim Roca" quim</code> sense indicar l'opció <code>-s</code>. En fer <code>getent passwd quim</code> veiem que li ha posat el shell <code>/bin/sh</code> per defecte:</p>
+      <img src="../img/GU3_6.1.png" alt="Entorn d'usuari Nivell 6 Pas 6.1: Usuari quim creat amb /bin/sh per defecte">
+
+      <p><strong>Pas 6.2:</strong> Esborrem <code>quim</code> i canviem el valor per defecte amb <code>sudo useradd -D -s /bin/bash</code>. Comprovem amb <code>useradd -D | grep SHELL</code> i <code>grep '^SHELL' /etc/default/useradd</code> que ara marca <code>SHELL=/bin/bash</code>:</p>
+      <img src="../img/GU3_6.2.png" alt="Entorn d'usuari Nivell 6 Pas 6.2: Verificació de SHELL=/bin/bash a useradd -D i /etc/default/useradd">
+
+      <p><strong>Pas 6.3:</strong> Tornem a crear <code>quim</code> sense posar <code>-s</code> i comprovem amb <code>getent passwd quim</code> que ara surt directament amb <strong><code>/bin/bash</code></strong>:</p>
+      <img src="../img/GU3_6.3.png" alt="Entorn d'usuari Nivell 6 Pas 6.3: Usuari quim recreat ara amb /bin/bash">
+
+      <p><strong>Repte 6:</strong> Creem una carpeta model alternativa <code>/etc/skel_becaris</code> amb <code>NORMES.txt</code> i creem l'usuari amb <code>sudo useradd -m -k /etc/skel_becaris becari1</code>. Amb <code>sudo ls -la /home/becari1</code> veiem que <strong>no té ni <code>BENVINGUDA.txt</code> ni <code>.bashrc</code></strong>, només <code>NORMES.txt</code>, perquè l'opció <code>-k</code> substitueix completament <code>/etc/skel</code> per la carpeta que li indiquem:</p>
+      <img src="../img/GU3_r6.1.png" alt="Entorn d'usuari Repte 6: Creació de becari1 amb -k /etc/skel_becaris i només NORMES.txt al seu home">
+
+      <h4>Nivell 7: Les regles d'<code>adduser</code> (<code>/etc/adduser.conf</code>)</h4>
+      <p><strong>Pas 7.1:</strong> Creem el grup <code>pixelforge</code> i activem <code>EXTRA_GROUPS="pixelforge"</code> i <code>ADD_EXTRA_GROUPS=1</code> a <code>/etc/adduser.conf</code>. En crear <code>biel</code> amb <code>sudo adduser biel</code> i comparar <code>id biel</code> amb <code>id ona</code>, veiem que en Biel entra sol al grup <code>pixelforge</code> (GID 2004), mentre que l'Ona no perquè la vam crear abans del canvi:</p>
+      <img src="../img/GU3_7.1.png" alt="Entorn d'usuari Nivell 7 Pas 7.1: Comprovació d'adduser.conf, alta de biel i comparació d'id biel i id ona">
+
+      <p><strong>Repte 7:</strong> Afegim l'Ona al grup amb <code>sudo usermod -aG pixelforge ona</code> i ho comprovem amb <code>id ona</code>. Després busquem <code>DIR_MODE</code> a <code>/etc/adduser.conf</code> (<code>0750</code>) i mirem amb <code>ls -ld /var/biel</code> que efectivament la carpeta personal d'en Biel s'ha creat amb permisos <strong><code>drwxr-x---</code></strong> (750):</p>
+      <img src="../img/GU3_r7.1.png" alt="Entorn d'usuari Repte 7: Afegir ona a pixelforge i comprovació de DIR_MODE=0750 a /var/biel">
+
+      <h4>Nivell 8: Normes generals a <code>/etc/login.defs</code></h4>
+      <p><strong>Pas 8.1:</strong> Editem <code>/etc/login.defs</code> per posar <code>PASS_MAX_DAYS 90</code> i <code>PASS_WARN_AGE 14</code>, creem la usuària <code>jana</code> i comprovem amb <code>sudo chage -l jana</code> que la seva contrasenya caduca en 90 dies (amb avís de 14 dies). En canvi, <code>sudo chage -l ona</code> manté els valors anteriors (300 i 7 dies) perquè <code>login.defs</code> només afecta els comptes nous:</p>
+      <img src="../img/GU3_8.1.png" alt="Entorn d'usuari Nivell 8 Pas 8.1: Comprovació de PASS_ a login.defs i chage -l de jana i ona">
+
+      <p><strong>Repte 8:</strong> Afegim <code>CREATE_HOME yes</code> al final de <code>/etc/login.defs</code> per obligar <code>useradd</code> a crear sempre la carpeta personal sense haver de posar <code>-m</code>. Ho demostrem creant <code>sudo useradd prova</code> i comprovant amb <code>ls -ld /home/prova</code> que la carpeta s'ha creat sola:</p>
+      <img src="../img/GU3_r8.1.png" alt="Entorn d'usuari Repte 8: Comprovació de CREATE_HOME yes creant prova sense -m">
+
       <p class="tornar-index"><a href="#index-apartats">↑ Tornar a l'índex</a></p>
     </article>
 
