@@ -376,6 +376,14 @@
       <p><strong>Pas 4.1:</strong> Configurem Déjà Dup (Respaldos) per copiar <code>~/sala</code> a <code>/mnt/copies/dejadup</code> i fem dues còpies (una completa i una incremental). Quan provoquem el desastre 4 desapareix <code>clau4.txt</code>, el restaurem des de l'aplicació i llegim la clau 4 amb <code>cat</code> (<strong><code>PROVAR</code></strong>):</p>
       <img src="../img/CS_4.1.png" alt="Escape room Sala 4 Pas 4.1: Finestra de Déjà Dup amb les dues còpies i recuperació de la clau 4 (PROVAR)">
 
+      <h4>Sala 5: Còpia programada cada nit amb <code>cron</code></h4>
+      <p><strong>Pas 5.1:</strong> Creem l'script <code>~/escape/copia_nit.sh</code> (que executa <code>/usr/bin/rsync</code> amb ruta completa, registra cada còpia a <code>~/copies.log</code> i només escriu la clau quan s'executa sense terminal, és a dir, des de <code>cron</code>) i li donem permís d'execució. El programem primer cada minut a <code>crontab -e</code> (<code>* * * * *</code>) per comprovar amb <code>cat ~/copies.log</code> que <code>cron</code> fa la còpia automàticament i hi escriu la clau 5 (<strong><code>NO</code></strong>); després deixem la tasca configurada per a cada nit a les 2 (<code>0 2 * * * /home/so/escape/copia_nit.sh</code>) i ho verifiquem amb <code>crontab -l</code>:</p>
+      <img src="../img/CS_5.1.png" alt="Escape room Sala 5 Pas 5.1: Sortida de cat ~/copies.log amb la clau 5 (NO) i crontab -l final">
+
+      <h4>Sala 6: Informe diari amb <code>anacron</code></h4>
+      <p><strong>Pas 6.1:</strong> Creem l'script executable <code>/etc/cron.daily/informe-sala</code> (sense extensió perquè <code>run-parts</code> l'accepti), ajustem el retard de <code>cron.daily</code> a 1 minut a <code>/etc/anacrontab</code>, esborrem la marca anterior de <code>/var/spool/anacron/cron.daily</code> i reiniciem el sistema. Després d'arrencar comprovem amb <code>cat /var/log/informe-sala.log</code> que <code>anacron</code> ha generat l'informe amb la clau 6 (<strong><code>SERVEIX</code></strong>), verifiquem la nova data a <code>/var/spool/anacron/cron.daily</code> (<code>20261203</code>) i mostrem amb <code>echo</code> la frase secreta completa de l'escape room: <strong>«<code>UNA CÒPIA SENSE PROVAR NO SERVEIX</code>»</strong>:</p>
+      <img src="../img/CS_6.1.png" alt="Escape room Sala 6 Pas 6.1: Informe d'anacron amb la clau 6 (SERVEIX), marca de cron.daily i frase secreta completa">
+
       <p class="tornar-index"><a href="#index-apartats">↑ Tornar a l'índex</a></p>
     </article>
 
