@@ -185,6 +185,8 @@
       <!-- ==================== 1.3 PRÀCTICA PARTICIONS I MUNTATGE ==================== -->
       <h3>1.3 Pràctica: Particions i muntatge</h3>
 
+      <h4>Primera part: Partició en <code>ext4</code> (<code>/dev/sdb1</code>)</h4>
+
       <p><strong>Pas 1:</strong> Mirem l'estat inicial del segon disc amb <code>fdisk -l /dev/sdb</code> i comprovem que és un disc de 25 GiB amb sectors de 512 bytes:</p>
       <img src="../img/Particions_1.png" alt="Pas 1: Inspecció inicial del disc /dev/sdb amb fdisk -l">
 
@@ -214,6 +216,20 @@
 
       <p><strong>Pas 10:</strong> Fem un <code>ls /mnt/particio1/</code> i comprovem que la partició està ben muntada mostrant <code>lost+found</code>, <code>prova</code> i <code>prova2</code>:</p>
       <img src="../img/Particions_10.png" alt="Pas 10: Comprovació final amb ls /mnt/particio1/ mostrant lost+found, prova i prova2">
+
+      <h4>Segona part: Partició en <code>NTFS</code> i muntatge permanent (<code>/dev/sdd1</code>)</h4>
+
+      <p><strong>Pas 11:</strong> Preparem l'altre disc virtual lliure (<code>/dev/sdd</code>, d'1 GiB) amb <code>fdisk</code> creant una taula MBR (<code>o</code>) i una partició primària ocupant tot el disc (<code>/dev/sdd1</code>, 1023M) amb tipus <code>7</code> (<code>HPFS/NTFS/exFAT</code>). La formatem en NTFS amb <code>sudo mkfs.ntfs -f -L NTFS_DADES /dev/sdd1</code> i comprovem amb <code>fdisk -l /dev/sdd</code> i <code>blkid /dev/sdd1</code> que té l'etiqueta <code>NTFS_DADES</code>, <code>TYPE="ntfs"</code> i <code>UUID="4240225447A3D5B9"</code>:</p>
+      <img src="../img/Particions_11.png" alt="Pas 11: Formatatge de /dev/sdd1 en NTFS amb etiqueta NTFS_DADES i verificació amb fdisk -l i blkid">
+
+      <p><strong>Pas 12:</strong> Creem la carpeta <code>/mnt/particio2</code>, hi muntem la partició amb <code>sudo mount -t ntfs /dev/sdd1 /mnt/particio2</code> i escrivim un fitxer de prova (<code>prova_ntfs.txt</code>) amb <code>echo "Prova de disc NTFS permanent" | sudo tee /mnt/particio2/prova_ntfs.txt</code>. Amb <code>lsblk -f /dev/sdd</code>, <code>df -Th /mnt/particio2</code> (on surt com a <code>fuseblk</code> pel controlador <code>ntfs-3g</code>), <code>ls -la</code> i <code>cat</code> verifiquem que la lectura i l'escriptura funcionen bé:</p>
+      <img src="../img/Particions_12.png" alt="Pas 12: Muntatge de /dev/sdd1 a /mnt/particio2, creació de prova_ntfs.txt i comprovació amb lsblk, df -Th, ls i cat">
+
+      <p><strong>Pas 13:</strong> Fem una còpia de seguretat de <code>/etc/fstab</code> (<code>/etc/fstab.bak_ntfs</code>) i hi afegim l'entrada permanent <code>UUID=4240225447A3D5B9 /mnt/particio2 ntfs defaults,nofail 0 0</code> (amb <code>nofail</code> per si es desconnecta el disc i <code>0 0</code> perquè NTFS no passa <code>fsck</code>). Ho revisem amb <code>tail -4 /etc/fstab</code>, desmuntem <code>/mnt/particio2</code> comprovant amb <code>ls -la</code> que queda buit, fem <code>systemctl daemon-reload</code> i <code>sudo mount -a</code>, i confirmem amb <code>findmnt</code> i <code>cat</code> que torna a muntar-se automàticament:</p>
+      <img src="../img/Particions_13.png" alt="Pas 13: Entrada NTFS a /etc/fstab, desmuntatge i comprovació del remuntatge automàtic amb mount -a i findmnt">
+
+      <p><strong>Pas 14:</strong> Reiniciem la màquina virtual amb <code>sudo reboot</code> per validar el muntatge permanent en arrencar. Just després d'iniciar (<code>uptime -p</code> marca <code>up 3 minutes</code>), comprovem amb <code>lsblk -f /dev/sdd</code>, <code>findmnt /mnt/particio2</code>, <code>df -Th /mnt/particio2</code> i <code>cat /mnt/particio2/prova_ntfs.txt</code> que <code>/dev/sdd1</code> s'ha muntat automàticament a <code>/mnt/particio2</code> conservant el fitxer intacte:</p>
+      <img src="../img/Particions_14.png" alt="Pas 14: Verificació després de reiniciar que /dev/sdd1 en NTFS s'ha muntat automàticament a /mnt/particio2">
 
       <p class="tornar-index"><a href="#index-apartats">↑ Tornar a l'índex</a></p>
     </article>
